@@ -1,0 +1,195 @@
+import { getArkivClient } from '../arkiv/test-integration';
+import { MemoryEvent, SubscriptionChannel, AgentMemory } from '@/types/memory';
+
+type EventCallback = (event: MemoryEvent) => void;
+
+export class SubscriptionManager {
+  private subscriptions = new Map<string, EventCallback[]>();
+  private arkivSubscriptions = new Map<string, any>(); // Store Arkiv subscription objects
+
+  /**
+   * Subscribe to memory events on a specific channel
+   */
+  async subscribe(channel: SubscriptionChannel, callback: EventCallback): Promise<string> {
+    try {
+      // Add callback to our local registry
+      if (!this.subscriptions.has(channel)) {
+        this.subscriptions.set(channel, []);
+      }
+      this.subscriptions.get(channel)!.push(callback);
+
+      // Set up Arkiv subscription if this is the first subscriber for this channel
+      if (!this.arkivSubscriptions.has(channel)) {
+        const client = await getArkivClient();
+        const arkivSub = await client.subscribe(channel, (data: any) => {
+          this.handleArkivEvent(channel, data);
+        });
+        this.arkivSubscriptions.set(channel, arkivSub);
+      }
+
+      // Return subscription ID for unsubscribing
+      return `${channel}_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
+    } catch (error) {
+      console.error('Failed to subscribe to channel:', channel, error);
+      throw error;
+    }
+  }
+
+  /**
+   * Unsubscribe from a channel
+   */
+  async unsubscribe(channel: SubscriptionChannel, callback: EventCallback): Promise<void> {
+    try {
+      const callbacks = this.subscriptions.get(channel);
+      if (callbacks) {
+        const index = callbacks.indexOf(callback);
+        if (index > -1) {
+          callbacks.splice(index, 1);
+        }
+
+        // If no more callbacks, unsubscribe from Arkiv
+        if (callbacks.length === 0) {
+          const arkivSub = this.arkivSubscriptions.get(channel);
+          if (arkivSub) {
+            const client = await getArkivClient();
+            await client.unsubscribe(arkivSub);
+            this.arkivSubscriptions.delete(channel);
+          }
+          this.subscriptions.delete(channel);
+        }
+      }
+    } catch (error) {
+      console.error('Failed to unsubscribe from channel:', channel, error);
+    }
+  }
+
+  /**
+   * Publish a memory event to subscribers
+   */
+  async publishMemoryEvent(event: MemoryEvent): Promise<void> {
+    try {
+      // Publish to Arkiv
+      const client = await getArkivClient();
+      await client.publish(event.channel, event);
+      
+      // Also trigger local callbacks immediately for better UX
+      this.handleArkivEvent(event.channel, event);
+    } catch (error) {
+      console.error('Failed to publish memory event:', error);
+      throw error;
+    }
+  }
+
+  /**
+   * Convenience method to publish memory creation event
+   */
+  async publishMemoryCreated(memory: AgentMemory): Promise<void> {
+    const event: MemoryEvent = {
+      type: 'created',
+      memory,
+      agentId: memory.agentId,
+      timestamp: Date.now(),
+      channel: 'memories:global'
+    };
+
+    await this.publishMemoryEvent(event);
+
+    // Also publish to agent-specific and case-specific channels
+    await this.publishMemoryEvent({
+      ...event,
+      channel: `memories:agent:${memory.agentId}` as SubscriptionChannel
+    });
+
+    if (memory.metadata.caseId) {
+      await this.publishMemoryEvent({
+        ...event,
+        channel: `memories:case:${memory.metadata.caseId}` as SubscriptionChannel
+      });
+    }
+  }
+
+  /**
+   * Publish memory update event
+   */
+  async publishMemoryUpdated(memory: AgentMemory): Promise<void> {
+    const event: MemoryEvent = {
+      type: 'updated',
+      memory,
+      agentId: memory.agentId,
+      timestamp: Date.now(),
+      channel: 'memories:global'
+    };
+
+    await this.publishMemoryEvent(event);
+  }
+
+  /**
+   * Publish conflict detection event
+   */
+  async publishConflictDetected(memory: AgentMemory, conflictingMemoryId: string): Promise<void> {
+    const event: MemoryEvent = {
+      type: 'conflict_detected',
+      memory: {
+        ...memory,
+        metadata: {
+          ...memory.metadata,
+          linkedMemories: [...memory.metadata.linkedMemories, conflictingMemoryId]
+        }
+      },
+      agentId: memory.agentId,
+      timestamp: Date.now(),
+      channel: 'memories:conflicts'
+    };
+
+    await this.publishMemoryEvent(event);
+    
+    // Also publish urgent alert
+    await this.publishMemoryEvent({
+      ...event,
+      channel: 'memories:urgent'
+    });
+  }
+
+  /**
+   * Handle incoming events from Arkiv
+   */
+  private handleArkivEvent(channel: SubscriptionChannel, data: any): void {
+    const callbacks = this.subscriptions.get(channel);
+    if (callbacks) {
+      callbacks.forEach(callback => {
+        try {
+          callback(data);
+        } catch (error) {
+          console.error('Error in subscription callback:', error);
+        }
+      });
+    }
+  }
+
+  /**
+   * Get all active subscriptions (for debugging)
+   */
+  getActiveSubscriptions(): string[] {
+    return Array.from(this.subscriptions.keys());
+  }
+
+  /**
+   * Clean up all subscriptions
+   */
+  async cleanup(): Promise<void> {
+    for (const [channel, arkivSub] of this.arkivSubscriptions.entries()) {
+      try {
+        const client = await getArkivClient();
+        await client.unsubscribe(arkivSub);
+      } catch (error) {
+        console.error('Failed to cleanup subscription:', channel, error);
+      }
+    }
+    
+    this.subscriptions.clear();
+    this.arkivSubscriptions.clear();
+  }
+}
+
+// Export singleton instance
+export const subscriptionManager = new SubscriptionManager();
