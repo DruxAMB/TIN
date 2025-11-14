@@ -163,6 +163,8 @@ export class SubscriptionManager {
    */
   private handleArkivEvent(channel: SubscriptionChannel, data: any): void {
     const callbacks = this.subscriptions.get(channel);
+    console.log(`📡 Event received on ${channel}:`, data, `Callbacks: ${callbacks?.length || 0}`);
+    
     if (callbacks) {
       callbacks.forEach(callback => {
         try {
@@ -171,6 +173,8 @@ export class SubscriptionManager {
           console.error('Error in subscription callback:', error);
         }
       });
+    } else {
+      console.warn(`⚠️ No callbacks registered for channel: ${channel}`);
     }
   }
 

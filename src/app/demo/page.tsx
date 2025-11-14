@@ -28,12 +28,14 @@ export default function DemoPage() {
   // Set up event subscriptions
   useEffect(() => {
     const handleMemoryEvent = (event: MemoryEvent) => {
+      console.log('🎯 UI received event:', event);
       setEvents(prev => [event, ...prev.slice(0, 49)]); // Keep last 50 events
       if (event.type === 'created') {
         setMemories(prev => [event.memory, ...prev]);
       }
     };
 
+    console.log('🔌 Setting up UI subscriptions...');
     subscriptionManager.subscribe('memories:global', handleMemoryEvent);
     subscriptionManager.subscribe('memories:conflicts', handleMemoryEvent);
     subscriptionManager.subscribe('memories:urgent', handleMemoryEvent);
@@ -53,19 +55,24 @@ export default function DemoPage() {
   // Demo automation
   useEffect(() => {
     if (isRunning && currentStep < currentMystery.clues.length) {
+      console.log(`🎬 Demo step ${currentStep + 1}/${currentMystery.clues.length}`);
+      
       intervalRef.current = setTimeout(async () => {
         const clue = currentMystery.clues[currentStep];
         
         // Each agent analyzes the clue
         try {
+          console.log(`🔍 Analyzing clue: "${clue}"`);
           const [sherlockMemories, watsonMemories, moriartyMemories] = await Promise.all([
             agents.sherlock.analyzeClue(clue, currentMystery.id),
             agents.watson.analyzeClue(clue, currentMystery.id),
             agents.moriarty.analyzeClue(clue, currentMystery.id)
           ]);
           
-          // Add small delays between agent responses for dramatic effect
-          setTimeout(() => setCurrentStep(prev => prev + 1), 500);
+          console.log(`✅ Step ${currentStep + 1} completed`);
+          
+          // Move to next step
+          setCurrentStep(prev => prev + 1);
           
         } catch (error) {
           console.error('Demo step error:', error);
@@ -73,13 +80,16 @@ export default function DemoPage() {
         }
       }, demoSpeed);
     } else if (currentStep >= currentMystery.clues.length) {
+      console.log('🎉 Demo completed!');
       setIsRunning(false);
     }
 
     return () => {
-      if (intervalRef.current) clearTimeout(intervalRef.current);
+      if (intervalRef.current) {
+        clearTimeout(intervalRef.current);
+      }
     };
-  }, [isRunning, currentStep, currentMystery, agents, demoSpeed]);
+  }, [isRunning, currentStep, currentMystery.clues.length, demoSpeed]);
 
   const startDemo = () => {
     if (currentStep >= currentMystery.clues.length) {
