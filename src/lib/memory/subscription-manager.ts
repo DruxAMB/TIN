@@ -20,9 +20,22 @@ export class SubscriptionManager {
       if (!this.subscriptions.has(channel)) {
         this.subscriptions.set(channel, []);
       }
-      this.subscriptions.get(channel)!.push(callback);
       
-      console.log(`✅ Callback registered. Total callbacks for ${channel}: ${this.subscriptions.get(channel)!.length}`);
+      const callbacks = this.subscriptions.get(channel)!;
+      
+      // Check if this exact callback is already registered (prevent duplicates)
+      if (callbacks.includes(callback)) {
+        console.log(`⚠️ Callback already registered for ${channel}, skipping duplicate`);
+        // Return existing subscription ID if found
+        for (const [id, sub] of this.subscriptionIds.entries()) {
+          if (sub.channel === channel && sub.callback === callback) {
+            return id;
+          }
+        }
+      }
+      
+      callbacks.push(callback);
+      console.log(`✅ Callback registered. Total callbacks for ${channel}: ${callbacks.length}`);
 
       // Set up Arkiv subscription if this is the first subscriber for this channel
       if (!this.arkivSubscriptions.has(channel)) {

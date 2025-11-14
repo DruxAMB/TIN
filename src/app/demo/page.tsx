@@ -62,6 +62,19 @@ export default function DemoPage() {
       
       console.log('🔌 Setting up UI subscriptions...');
       
+      // Clean up any existing subscriptions first
+      if (subscriptionIdsRef.current.length > 0) {
+        console.log('🧹 Cleaning up existing subscriptions before setup...');
+        for (const id of subscriptionIdsRef.current) {
+          try {
+            await subscriptionManager.unsubscribeById(id);
+          } catch (error) {
+            console.error('Failed to cleanup existing subscription:', id, error);
+          }
+        }
+        subscriptionIdsRef.current = [];
+      }
+      
       try {
         isSetupRef.current = true;
         
