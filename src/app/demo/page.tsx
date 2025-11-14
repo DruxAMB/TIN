@@ -54,12 +54,19 @@ export default function DemoPage() {
     console.log('🔌 Setting up UI subscriptions...');
     
     let subscriptionIds: string[] = [];
+    let isSetup = false;
     
-    // Set up subscriptions
+    // Set up subscriptions only once
     const setupSubscriptions = async () => {
+      if (isSetup) {
+        console.log('⚠️ Subscriptions already setup, skipping...');
+        return;
+      }
+      
       try {
+        isSetup = true;
+        
         const globalSub = await subscriptionManager.subscribe('memories:global', handleMemoryEvent);
-        const conflictsSub = await subscriptionManager.subscribe('memories:conflicts', handleMemoryEvent);
         const urgentSub = await subscriptionManager.subscribe('memories:urgent', handleMemoryEvent);
         
         // Subscribe to agent-specific channels
@@ -67,24 +74,28 @@ export default function DemoPage() {
         const watsonSub = await subscriptionManager.subscribe('memories:agent:watson_001', handleMemoryEvent);
         const moriartySub = await subscriptionManager.subscribe('memories:agent:moriarty_001', handleMemoryEvent);
         
-        subscriptionIds = [globalSub, conflictsSub, urgentSub, sherlockSub, watsonSub, moriartySub];
-        console.log('✅ UI subscriptions registered:', subscriptionIds);
+        subscriptionIds = [globalSub, urgentSub, sherlockSub, watsonSub, moriartySub];
+        console.log('✅ UI subscriptions registered:', subscriptionIds.length, 'channels');
       } catch (error) {
         console.error('❌ Failed to set up UI subscriptions:', error);
+        isSetup = false;
       }
     };
 
     setupSubscriptions();
 
     return () => {
-      console.log('🧹 Cleaning up UI subscriptions:', subscriptionIds);
-      subscriptionIds.forEach(async (id) => {
-        try {
-          await subscriptionManager.unsubscribeById(id);
-        } catch (error) {
-          console.error('Failed to cleanup subscription:', id, error);
-        }
-      });
+      if (subscriptionIds.length > 0) {
+        console.log('🧹 Cleaning up UI subscriptions:', subscriptionIds.length);
+        subscriptionIds.forEach(async (id) => {
+          try {
+            await subscriptionManager.unsubscribeById(id);
+          } catch (error) {
+            console.error('Failed to cleanup subscription:', id, error);
+          }
+        });
+      }
+      isSetup = false;
     };
   }, []);
 
