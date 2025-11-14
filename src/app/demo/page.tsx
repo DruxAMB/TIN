@@ -24,6 +24,8 @@ export default function DemoPage() {
   const [demoSpeed, setDemoSpeed] = useState(2000); // milliseconds between steps
   
   const intervalRef = useRef<NodeJS.Timeout | null>(null);
+  const subscriptionIdsRef = useRef<string[]>([]);
+  const isSetupRef = useRef(false);
   
   // Set up event subscriptions
   useEffect(() => {
@@ -51,20 +53,17 @@ export default function DemoPage() {
       }
     };
 
-    console.log('🔌 Setting up UI subscriptions...');
-    
-    let subscriptionIds: string[] = [];
-    let isSetup = false;
-    
     // Set up subscriptions only once
     const setupSubscriptions = async () => {
-      if (isSetup) {
+      if (isSetupRef.current) {
         console.log('⚠️ Subscriptions already setup, skipping...');
         return;
       }
       
+      console.log('🔌 Setting up UI subscriptions...');
+      
       try {
-        isSetup = true;
+        isSetupRef.current = true;
         
         const globalSub = await subscriptionManager.subscribe('memories:global', handleMemoryEvent);
         const urgentSub = await subscriptionManager.subscribe('memories:urgent', handleMemoryEvent);
@@ -74,28 +73,29 @@ export default function DemoPage() {
         const watsonSub = await subscriptionManager.subscribe('memories:agent:watson_001', handleMemoryEvent);
         const moriartySub = await subscriptionManager.subscribe('memories:agent:moriarty_001', handleMemoryEvent);
         
-        subscriptionIds = [globalSub, urgentSub, sherlockSub, watsonSub, moriartySub];
-        console.log('✅ UI subscriptions registered:', subscriptionIds.length, 'channels');
+        subscriptionIdsRef.current = [globalSub, urgentSub, sherlockSub, watsonSub, moriartySub];
+        console.log('✅ UI subscriptions registered:', subscriptionIdsRef.current.length, 'channels');
       } catch (error) {
         console.error('❌ Failed to set up UI subscriptions:', error);
-        isSetup = false;
+        isSetupRef.current = false;
       }
     };
 
     setupSubscriptions();
 
     return () => {
-      if (subscriptionIds.length > 0) {
-        console.log('🧹 Cleaning up UI subscriptions:', subscriptionIds.length);
-        subscriptionIds.forEach(async (id) => {
+      if (subscriptionIdsRef.current.length > 0) {
+        console.log('🧹 Cleaning up UI subscriptions:', subscriptionIdsRef.current.length);
+        subscriptionIdsRef.current.forEach(async (id) => {
           try {
             await subscriptionManager.unsubscribeById(id);
           } catch (error) {
             console.error('Failed to cleanup subscription:', id, error);
           }
         });
+        subscriptionIdsRef.current = [];
       }
-      isSetup = false;
+      isSetupRef.current = false;
     };
   }, []);
 
