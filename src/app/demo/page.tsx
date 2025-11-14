@@ -88,6 +88,27 @@ export default function DemoPage() {
         ...prev,
         [event.memory.agentType]: prev[event.memory.agentType as keyof typeof prev] + 1
       }));
+
+      // 🤖 AGENT COMMUNICATION: Make other agents react to this memory
+      setTimeout(async () => {
+        try {
+          console.log(`💬 Triggering agent reactions to ${event.memory.agentType}'s memory`);
+          
+          const reactions = await Promise.all([
+            // Each agent reacts to memories from other agents
+            event.memory.agentType !== 'sherlock' ? agents.current.sherlock.reactToMemory(event.memory) : [],
+            event.memory.agentType !== 'watson' ? agents.current.watson.reactToMemory(event.memory) : [],
+            event.memory.agentType !== 'moriarty' ? agents.current.moriarty.reactToMemory(event.memory) : []
+          ]);
+          
+          const totalReactions = reactions.flat().length;
+          if (totalReactions > 0) {
+            console.log(`🔄 Generated ${totalReactions} agent reactions`);
+          }
+        } catch (error) {
+          console.error('❌ Error in agent communication:', error);
+        }
+      }, 1000); // 1 second delay to let the original memory settle
     }
   }, []);
 
