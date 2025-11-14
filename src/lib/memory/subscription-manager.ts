@@ -6,17 +6,22 @@ type EventCallback = (event: MemoryEvent) => void;
 export class SubscriptionManager {
   private subscriptions = new Map<string, EventCallback[]>();
   private arkivSubscriptions = new Map<string, any>(); // Store Arkiv subscription objects
+  private subscriptionIds = new Map<string, { channel: string; callback: EventCallback }>(); // Track individual subscriptions
 
   /**
    * Subscribe to memory events on a specific channel
    */
   async subscribe(channel: SubscriptionChannel, callback: EventCallback): Promise<string> {
     try {
+      console.log(`📝 Registering callback for channel: ${channel}`);
+      
       // Add callback to our local registry
       if (!this.subscriptions.has(channel)) {
         this.subscriptions.set(channel, []);
       }
       this.subscriptions.get(channel)!.push(callback);
+      
+      console.log(`✅ Callback registered. Total callbacks for ${channel}: ${this.subscriptions.get(channel)!.length}`);
 
       // Set up Arkiv subscription if this is the first subscriber for this channel
       if (!this.arkivSubscriptions.has(channel)) {
@@ -35,8 +40,11 @@ export class SubscriptionManager {
         }
       }
 
-      // Return subscription ID for unsubscribing
-      return `${channel}_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
+      // Generate unique subscription ID and track it
+      const subscriptionId = `${channel}_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
+      this.subscriptionIds.set(subscriptionId, { channel, callback });
+      
+      return subscriptionId;
     } catch (error) {
       console.error('Failed to subscribe to channel:', channel, error);
       throw error;
@@ -186,13 +194,62 @@ export class SubscriptionManager {
   }
 
   /**
-   * Clean up all subscriptions
+   * Unsubscribe using subscription ID
+   */
+  async unsubscribeById(subscriptionId: string): Promise<void> {
+    const subscription = this.subscriptionIds.get(subscriptionId);
+    if (!subscription) {
+      console.warn(`Subscription ID not found: ${subscriptionId}`);
+      return;
+    }
+
+    const { channel, callback } = subscription;
+    
+    // Remove from local registry
+    const callbacks = this.subscriptions.get(channel);
+    if (callbacks) {
+      const index = callbacks.indexOf(callback);
+      if (index > -1) {
+        callbacks.splice(index, 1);
+        console.log(`🗑️ Removed callback for ${channel}. Remaining: ${callbacks.length}`);
+        
+        // If no more callbacks for this channel, clean up Arkiv subscription
+        if (callbacks.length === 0) {
+          this.subscriptions.delete(channel);
+          
+          const arkivSub = this.arkivSubscriptions.get(channel);
+          if (arkivSub) {
+            try {
+              const client = await getArkivClient();
+              if (typeof client.unsubscribe === 'function') {
+                await client.unsubscribe(arkivSub);
+              }
+              this.arkivSubscriptions.delete(channel);
+              console.log(`🧹 Cleaned up Arkiv subscription for ${channel}`);
+            } catch (error) {
+              console.error('Failed to cleanup Arkiv subscription:', channel, error);
+            }
+          }
+        }
+      }
+    }
+    
+    // Remove from tracking
+    this.subscriptionIds.delete(subscriptionId);
+  }
+
+  /**
+   * Clean up all subscriptions (deprecated - use unsubscribeById instead)
    */
   async cleanup(): Promise<void> {
+    console.warn('⚠️ cleanup() called - this clears ALL subscriptions');
+    
     for (const [channel, arkivSub] of this.arkivSubscriptions.entries()) {
       try {
         const client = await getArkivClient();
-        await client.unsubscribe(arkivSub);
+        if (typeof client.unsubscribe === 'function') {
+          await client.unsubscribe(arkivSub);
+        }
       } catch (error) {
         console.error('Failed to cleanup subscription:', channel, error);
       }
@@ -200,6 +257,7 @@ export class SubscriptionManager {
     
     this.subscriptions.clear();
     this.arkivSubscriptions.clear();
+    this.subscriptionIds.clear();
   }
 }
 

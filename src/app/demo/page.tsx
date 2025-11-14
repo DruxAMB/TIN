@@ -36,12 +36,34 @@ export default function DemoPage() {
     };
 
     console.log('🔌 Setting up UI subscriptions...');
-    subscriptionManager.subscribe('memories:global', handleMemoryEvent);
-    subscriptionManager.subscribe('memories:conflicts', handleMemoryEvent);
-    subscriptionManager.subscribe('memories:urgent', handleMemoryEvent);
+    
+    let subscriptionIds: string[] = [];
+    
+    // Set up subscriptions
+    const setupSubscriptions = async () => {
+      try {
+        const globalSub = await subscriptionManager.subscribe('memories:global', handleMemoryEvent);
+        const conflictsSub = await subscriptionManager.subscribe('memories:conflicts', handleMemoryEvent);
+        const urgentSub = await subscriptionManager.subscribe('memories:urgent', handleMemoryEvent);
+        
+        subscriptionIds = [globalSub, conflictsSub, urgentSub];
+        console.log('✅ UI subscriptions registered:', subscriptionIds);
+      } catch (error) {
+        console.error('❌ Failed to set up UI subscriptions:', error);
+      }
+    };
+
+    setupSubscriptions();
 
     return () => {
-      subscriptionManager.cleanup();
+      console.log('🧹 Cleaning up UI subscriptions:', subscriptionIds);
+      subscriptionIds.forEach(async (id) => {
+        try {
+          await subscriptionManager.unsubscribeById(id);
+        } catch (error) {
+          console.error('Failed to cleanup subscription:', id, error);
+        }
+      });
     };
   }, []);
 
