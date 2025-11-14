@@ -11,13 +11,18 @@ export const getArkivClient = async () => {
   // Always check environment variable to allow runtime switching
   const useMock = process.env.NEXT_PUBLIC_USE_MOCK_CLIENT === 'true';
   
+  console.log('🔍 Environment check:', {
+    NEXT_PUBLIC_USE_MOCK_CLIENT: process.env.NEXT_PUBLIC_USE_MOCK_CLIENT,
+    useMock: useMock
+  });
+  
   if (useMock) {
     console.log('🔧 Using mock Arkiv client for demo');
     // Use mock client for development/demo
     const { getArkivClient: getMockClient } = await import('./test-integration');
     return await getMockClient();
   } else {
-    console.log('🌐 Using real Arkiv client');
+    console.log('🌐 Using real Arkiv client - this should not happen in demo mode!');
     // Use real Arkiv client for production
     if (!clientInstance) {
       clientInstance = createClient({

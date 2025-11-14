@@ -193,7 +193,9 @@ let arkivClient: any = null;
 
 export async function getArkivClient() {
   if (!arkivClient) {
-    arkivClient = await testArkivIntegration();
+    // Always use mock client - this is specifically for mock mode
+    console.log('🔧 Creating mock Arkiv client for demo mode');
+    arkivClient = createMockArkivClient();
     
     // Start TTL cleanup if using mock
     if (arkivClient.startTTLCleanup) {
