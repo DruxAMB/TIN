@@ -321,29 +321,31 @@ export default function DemoPage() {
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
           
           {/* Live Memory Stream */}
-          <div className="bg-white rounded-lg shadow-md p-6">
-            <h3 className="text-xl font-bold text-black mb-4 flex items-center justify-between">
+          <div className="bg-black rounded-lg shadow-md p-6 border border-gray-800">
+            <h3 className="text-xl font-bold text-green-400 mb-4 flex items-center justify-between font-mono">
               <div className="flex items-center">
                 <Brain className="w-5 h-5 mr-2" />
                 Live Memory Stream
               </div>
-              <div className="text-sm text-gray-500 bg-gray-100 px-2 py-1 rounded">
+              <div className="text-sm text-green-500 bg-gray-900 px-2 py-1 rounded border border-green-800">
                 {memories.length} memories
               </div>
             </h3>
             
             <div 
               ref={memoriesScrollRef}
-              className="space-y-3 max-h-96 overflow-y-auto scroll-smooth"
+              className="max-h-96 overflow-y-auto scroll-smooth bg-gray-900 rounded border border-gray-700 p-4"
             >
               {memories.length === 0 ? (
-                <div className="text-center py-8 text-gray-500">
-                  No memories yet. Start the demo to see agents think!
+                <div className="text-center py-8 text-green-500 font-mono">
+                  {"> Initializing memory stream... waiting for agent thoughts"}
                 </div>
               ) : (
-                memories.map((memory, index) => (
-                  <MemoryCard key={`${memory.id}-${index}-${memory.metadata.created}`} memory={memory} isNew={index >= memories.length - 3} />
-                ))
+                <div className="space-y-2 font-mono text-sm">
+                  {memories.map((memory, index) => (
+                    <TerminalMemoryLine key={`${memory.id}-${index}-${memory.metadata.created}`} memory={memory} isNew={index >= memories.length - 3} />
+                  ))}
+                </div>
               )}
             </div>
           </div>
@@ -399,8 +401,8 @@ export default function DemoPage() {
   );
 }
 
-// Memory Card Component
-function MemoryCard({ memory, isNew }: { memory: AgentMemory; isNew: boolean }) {
+// Terminal Memory Line Component
+function TerminalMemoryLine({ memory, isNew }: { memory: AgentMemory; isNew: boolean }) {
   const [timeLeft, setTimeLeft] = useState<number>(0);
 
   useEffect(() => {
@@ -416,26 +418,36 @@ function MemoryCard({ memory, isNew }: { memory: AgentMemory; isNew: boolean }) 
   }, [memory]);
 
   const agentColors = {
-    sherlock: 'border-l-black bg-gray-50',
-    watson: 'border-l-gray-400 bg-gray-50', 
-    moriarty: 'border-l-gray-600 bg-gray-50'
+    sherlock: 'text-green-400',
+    watson: 'text-green-500', 
+    moriarty: 'text-green-600'
   };
 
+  const typeSymbols = {
+    deduction: '◆',
+    observation: '○',
+    contradiction: '✕',
+    theory: '△',
+    evidence: '■'
+  };
+
+  const timestamp = new Date(memory.metadata.created).toLocaleTimeString();
+  const agent = memory.agentType.toUpperCase();
+  const symbol = typeSymbols[memory.content.type as keyof typeof typeSymbols] || '●';
+  const confidence = Math.round(memory.content.confidence * 100);
+  const ttl = Math.round(timeLeft / 1000);
+
   return (
-    <div className={`border-l-4 ${agentColors[memory.agentType]} rounded-r p-3 border border-gray-200 transition-all duration-300 hover:shadow-md ${isNew ? 'bg-green-50 border-green-200' : ''}`}>
-      <div className="flex justify-between items-start mb-2">
-        <span className="text-xs text-gray-600 capitalize font-medium">{memory.agentType}</span>
-        <span className="text-xs text-gray-500 flex items-center">
-          <Clock className="w-3 h-3 mr-1" />
-          {Math.round(timeLeft / 1000)}s
-        </span>
+    <div className={`hover:bg-gray-800 transition-colors p-2 rounded ${isNew ? 'bg-gray-800 border-l-2 border-green-500' : ''}`}>
+      <div className="flex items-center text-xs mb-1">
+        <span className="text-green-500">{timestamp}</span>
+        <span className="text-green-600 mx-2">{symbol}</span>
+        <span className={`${agentColors[memory.agentType]} font-medium`}>{agent}</span>
+        <span className="text-green-400 ml-2">({memory.content.type})</span>
+        <span className="text-green-500 ml-auto">{confidence}% • {ttl}s</span>
       </div>
-      
-      <p className="text-black text-sm mb-2">{memory.content.description}</p>
-      
-      <div className="flex justify-between items-center text-xs">
-        <span className="text-gray-600 capitalize">{memory.content.type}</span>
-        <span className="text-gray-600">{Math.round(memory.content.confidence * 100)}%</span>
+      <div className="text-green-300 text-sm pl-16">
+        {memory.content.description}
       </div>
     </div>
   );
