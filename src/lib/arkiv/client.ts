@@ -8,22 +8,25 @@ const USE_MOCK_CLIENT = process.env.NEXT_PUBLIC_USE_MOCK_CLIENT === 'true';
 let clientInstance: any = null;
 
 export const getArkivClient = async () => {
-  if (clientInstance) return clientInstance;
+  // Always check environment variable to allow runtime switching
+  const useMock = process.env.NEXT_PUBLIC_USE_MOCK_CLIENT === 'true';
   
-  if (USE_MOCK_CLIENT) {
+  if (useMock) {
+    console.log('🔧 Using mock Arkiv client for demo');
     // Use mock client for development/demo
     const { getArkivClient: getMockClient } = await import('./test-integration');
-    clientInstance = await getMockClient();
+    return await getMockClient();
   } else {
+    console.log('🌐 Using real Arkiv client');
     // Use real Arkiv client for production
-    clientInstance = createClient({
-      transport: http(ARKIV_NETWORK_URL)
-    });
-    
-    console.log('✅ Connected to Arkiv Mendoza Testnet:', ARKIV_NETWORK_URL);
+    if (!clientInstance) {
+      clientInstance = createClient({
+        transport: http(ARKIV_NETWORK_URL)
+      });
+      console.log('✅ Connected to Arkiv Mendoza Testnet:', ARKIV_NETWORK_URL);
+    }
+    return clientInstance;
   }
-  
-  return clientInstance;
 };
 
 // Export client for use throughout the app

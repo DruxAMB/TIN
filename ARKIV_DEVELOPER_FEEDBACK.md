@@ -29,14 +29,21 @@ TypeError: client.subscribe is not a function
 
 **Impact**: Had to use mock client for demo instead of real Arkiv integration
 
-#### **2. Limited Method Documentation**
-**Issue**: Unclear what methods are available on the client instance
-**Need**: Complete API reference showing all available client methods
+#### **2. Client Methods Investigation**
+**Discovery**: Arkiv client has NO custom methods - only Object prototype methods
 
 ```typescript
-// What's actually available?
-console.log(Object.keys(client)); // Need this documented
+// Actual investigation results:
+console.log('Client created, methods:', Object.getOwnPropertyNames(client));
+// Output: ['constructor', '__defineGetter__', 'toString', ...] 
+// ❌ Missing: create, read, update, delete, subscribe, query
+
+// SDK exports 331+ error classes but no functional methods:
+console.log(Object.keys(require('@arkiv-network/sdk')).length); // 380+ exports
+// Most are error classes: NonceMaxValueError, ProviderRpcError, etc.
 ```
+
+**Conclusion**: The SDK appears to be a blockchain client wrapper, not a data layer API
 
 #### **3. Chain Configuration Complexity**
 **Issue**: Chain configuration requires specific type structure that's not well documented
