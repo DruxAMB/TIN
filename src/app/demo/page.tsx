@@ -308,7 +308,7 @@ export default function DemoPage() {
         </div>
 
         {/* Mystery Case */}
-        <div className="bg-gray-900 rounded-lg shadow-md p-6 mb-8 border border-gray-700">
+        <div className="bg-black rounded-lg shadow-md p-6 mb-8 border border-gray-700">
           <h2 className="text-xl font-bold text-white mb-3">{currentMystery.title}</h2>
           <p className="text-gray-300 mb-4">{currentMystery.description}</p>
           
@@ -368,7 +368,7 @@ export default function DemoPage() {
 
         {/* Agent Status */}
         <div className="grid grid-cols-3 gap-6 mb-8">
-          <div className={`bg-gray-900 border border-gray-700 rounded-lg shadow-md p-4 border-l-4 border-blue-500 hover:shadow-lg transition-all duration-300 ${agentStates.sherlock.isActive ? 'ring-2 ring-blue-400 shadow-lg' : ''}`}>
+          <div className={`bg-black border border-gray-700 rounded-lg shadow-md p-4 border-l-4 border-blue-500 hover:shadow-lg transition-all duration-300 ${agentStates.sherlock.isActive ? 'ring-2 ring-blue-400 shadow-lg' : ''}`}>
             <div className="flex items-center justify-between mb-2">
               <div className="flex items-center space-x-2">
                 <span className={`text-2xl transition-transform duration-300 ${agentStates.sherlock.isActive ? 'animate-bounce scale-110' : ''}`}>
@@ -389,7 +389,7 @@ export default function DemoPage() {
             </div>
           </div>
 
-          <div className={`bg-gray-900 border border-gray-700 rounded-lg shadow-md p-4 border-l-4 border-green-500 hover:shadow-lg transition-all duration-300 ${agentStates.watson.isActive ? 'ring-2 ring-green-400 shadow-lg' : ''}`}>
+          <div className={`bg-black border border-gray-700 rounded-lg shadow-md p-4 border-l-4 border-green-500 hover:shadow-lg transition-all duration-300 ${agentStates.watson.isActive ? 'ring-2 ring-green-400 shadow-lg' : ''}`}>
             <div className="flex items-center justify-between mb-2">
               <div className="flex items-center space-x-2">
                 <span className={`text-2xl transition-transform duration-300 ${agentStates.watson.isActive ? 'animate-bounce scale-110' : ''}`}>
@@ -410,7 +410,7 @@ export default function DemoPage() {
             </div>
           </div>
 
-          <div className={`bg-gray-900 border border-gray-700 rounded-lg shadow-md p-4 border-l-4 border-red-500 hover:shadow-lg transition-all duration-300 ${agentStates.moriarty.isActive ? 'ring-2 ring-red-400 shadow-lg' : ''}`}>
+          <div className={`bg-black border border-gray-700 rounded-lg shadow-md p-4 border-l-4 border-red-500 hover:shadow-lg transition-all duration-300 ${agentStates.moriarty.isActive ? 'ring-2 ring-red-400 shadow-lg' : ''}`}>
             <div className="flex items-center justify-between mb-2">
               <div className="flex items-center space-x-2">
                 <span className={`text-2xl transition-transform duration-300 ${agentStates.moriarty.isActive ? 'animate-bounce scale-110' : ''}`}>
@@ -442,14 +442,14 @@ export default function DemoPage() {
                 <Brain className="w-5 h-5 mr-2" />
                 Live Memory Stream
               </div>
-              <div className="text-sm text-green-500 bg-gray-900 px-2 py-1 rounded border border-green-800">
+              <div className="text-sm text-green-500 bg-black px-2 py-1 rounded border border-green-800">
                 {memories.length} memories
               </div>
             </h3>
             
             <div 
               ref={memoriesScrollRef}
-              className="max-h-96 overflow-y-auto scroll-smooth bg-gray-900 rounded border border-gray-700 p-2"
+              className="max-h-96 overflow-y-auto scroll-smooth bg-black rounded border border-gray-700 p-2"
               style={{ 
                 scrollbarWidth: 'none',
                 msOverflowStyle: 'none'
@@ -478,14 +478,14 @@ export default function DemoPage() {
                 <Zap className="w-5 h-5 mr-2" />
                 Real-time Events
               </div>
-              <div className="text-sm text-green-500 bg-gray-900 px-2 py-1 rounded border border-green-800">
+              <div className="text-sm text-green-500 bg-black px-2 py-1 rounded border border-green-800">
                 {events.length} events
               </div>
             </h3>
             
             <div 
               ref={eventsScrollRef}
-              className="max-h-96 overflow-y-auto scroll-smooth bg-gray-900 rounded border border-gray-700 p-2"
+              className="max-h-96 overflow-y-auto scroll-smooth bg-black rounded border border-gray-700 p-2"
               style={{ 
                 scrollbarWidth: 'none',
                 msOverflowStyle: 'none'
@@ -508,7 +508,7 @@ export default function DemoPage() {
 
         {/* Current Clue */}
         {currentStep < currentMystery.clues.length && (
-          <div className="mt-8 bg-gray-900 border border-gray-700 rounded-lg shadow-md p-6">
+          <div className="mt-8 bg-black border border-gray-700 rounded-lg shadow-md p-6">
             <h3 className="text-xl font-bold text-white mb-4">Current Clue</h3>
             <div className="bg-gray-800 border-l-4 border-blue-500 p-4 rounded-r">
               <p className="text-white">{currentMystery.clues[currentStep].content}</p>
