@@ -290,17 +290,17 @@ export default function DemoPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-100 py-8">
+    <div className="min-h-screen bg-black py-8">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         
         {/* Header */}
         <div className="mb-8">
           <div className="flex items-center justify-between">
             <div>
-              <h1 className="text-3xl font-bold text-black">TIN Demo</h1>
-              <p className="text-gray-600 mt-2">Watch AI agents collaborate to solve mysteries</p>
+              <h1 className="text-3xl font-bold text-white">TIN Demo</h1>
+              <p className="text-gray-300 mt-2">Watch AI agents collaborate to solve mysteries</p>
             </div>
-            <a href="/" className="flex items-center text-black hover:text-gray-600">
+            <a href="/" className="flex items-center text-white hover:text-gray-300">
               <ArrowLeft className="w-4 h-4 mr-2" />
               Back to Home
             </a>
@@ -308,17 +308,17 @@ export default function DemoPage() {
         </div>
 
         {/* Mystery Case */}
-        <div className="bg-white rounded-lg shadow-md p-6 mb-8">
-          <h2 className="text-xl font-bold text-black mb-3">{currentMystery.title}</h2>
-          <p className="text-gray-600 mb-4">{currentMystery.description}</p>
+        <div className="bg-gray-900 rounded-lg shadow-md p-6 mb-8 border border-gray-700">
+          <h2 className="text-xl font-bold text-white mb-3">{currentMystery.title}</h2>
+          <p className="text-gray-300 mb-4">{currentMystery.description}</p>
           
           {/* Progress Bar */}
           <div className="mb-4">
-            <div className="flex justify-between text-sm text-gray-600 mb-2">
+            <div className="flex justify-between text-sm text-gray-300 mb-2">
               <span>Progress: {currentStep}/{currentMystery.clues.length} clues analyzed</span>
               <span>{Math.round((currentStep / currentMystery.clues.length) * 100)}%</span>
             </div>
-            <div className="w-full bg-gray-200 rounded-full h-2">
+            <div className="w-full bg-gray-700 rounded-full h-2">
               <div 
                 className="bg-blue-600 h-2 rounded-full transition-all duration-500 ease-out"
                 style={{ width: `${(currentStep / currentMystery.clues.length) * 100}%` }}
@@ -368,64 +368,64 @@ export default function DemoPage() {
 
         {/* Agent Status */}
         <div className="grid grid-cols-3 gap-6 mb-8">
-          <div className={`bg-white rounded-lg shadow-md p-4 border-l-4 border-black hover:shadow-lg transition-all duration-300 ${agentStates.sherlock.isActive ? 'ring-2 ring-blue-400 shadow-lg' : ''}`}>
+          <div className={`bg-gray-900 border border-gray-700 rounded-lg shadow-md p-4 border-l-4 border-blue-500 hover:shadow-lg transition-all duration-300 ${agentStates.sherlock.isActive ? 'ring-2 ring-blue-400 shadow-lg' : ''}`}>
             <div className="flex items-center justify-between mb-2">
               <div className="flex items-center space-x-2">
                 <span className={`text-2xl transition-transform duration-300 ${agentStates.sherlock.isActive ? 'animate-bounce scale-110' : ''}`}>
                   {agentStates.sherlock.emoji}
                 </span>
-                <h3 className="font-bold text-black">Sherlock Holmes</h3>
+                <h3 className="font-bold text-white">Sherlock Holmes</h3>
               </div>
-              <span className="text-3xl font-bold text-black transition-all duration-300 hover:scale-110">{agentStats.sherlock}</span>
+              <span className="text-3xl font-bold text-white transition-all duration-300 hover:scale-110">{agentStats.sherlock}</span>
             </div>
-            <p className={`text-sm transition-colors duration-300 ${agentStates.sherlock.isActive ? 'text-blue-600 font-medium' : 'text-gray-600'}`}>
+            <p className={`text-sm transition-colors duration-300 ${agentStates.sherlock.isActive ? 'text-blue-400 font-medium' : 'text-gray-300'}`}>
               {agentStates.sherlock.isActive ? agentStates.sherlock.activity : 'Logical deductions'}
             </p>
-            <div className="mt-2 w-full bg-gray-200 rounded-full h-1">
+            <div className="mt-2 w-full bg-gray-700 rounded-full h-1">
               <div 
-                className="bg-black h-1 rounded-full transition-all duration-300"
+                className="bg-blue-500 h-1 rounded-full transition-all duration-300"
                 style={{ width: `${Math.min(100, (agentStats.sherlock / 10) * 100)}%` }}
               ></div>
             </div>
           </div>
 
-          <div className={`bg-white rounded-lg shadow-md p-4 border-l-4 border-gray-500 hover:shadow-lg transition-all duration-300 ${agentStates.watson.isActive ? 'ring-2 ring-green-400 shadow-lg' : ''}`}>
+          <div className={`bg-gray-900 border border-gray-700 rounded-lg shadow-md p-4 border-l-4 border-green-500 hover:shadow-lg transition-all duration-300 ${agentStates.watson.isActive ? 'ring-2 ring-green-400 shadow-lg' : ''}`}>
             <div className="flex items-center justify-between mb-2">
               <div className="flex items-center space-x-2">
                 <span className={`text-2xl transition-transform duration-300 ${agentStates.watson.isActive ? 'animate-bounce scale-110' : ''}`}>
                   {agentStates.watson.emoji}
                 </span>
-                <h3 className="font-bold text-gray-600">Dr. Watson</h3>
+                <h3 className="font-bold text-white">Dr. Watson</h3>
               </div>
-              <span className="text-3xl font-bold text-gray-600 transition-all duration-300 hover:scale-110">{agentStats.watson}</span>
+              <span className="text-3xl font-bold text-white transition-all duration-300 hover:scale-110">{agentStats.watson}</span>
             </div>
-            <p className={`text-sm transition-colors duration-300 ${agentStates.watson.isActive ? 'text-green-600 font-medium' : 'text-gray-600'}`}>
+            <p className={`text-sm transition-colors duration-300 ${agentStates.watson.isActive ? 'text-green-400 font-medium' : 'text-gray-300'}`}>
               {agentStates.watson.isActive ? agentStates.watson.activity : 'Medical insights'}
             </p>
-            <div className="mt-2 w-full bg-gray-200 rounded-full h-1">
+            <div className="mt-2 w-full bg-gray-700 rounded-full h-1">
               <div 
-                className="bg-gray-500 h-1 rounded-full transition-all duration-300"
+                className="bg-green-500 h-1 rounded-full transition-all duration-300"
                 style={{ width: `${Math.min(100, (agentStats.watson / 10) * 100)}%` }}
               ></div>
             </div>
           </div>
 
-          <div className={`bg-white rounded-lg shadow-md p-4 border-l-4 border-gray-700 hover:shadow-lg transition-all duration-300 ${agentStates.moriarty.isActive ? 'ring-2 ring-red-400 shadow-lg' : ''}`}>
+          <div className={`bg-gray-900 border border-gray-700 rounded-lg shadow-md p-4 border-l-4 border-red-500 hover:shadow-lg transition-all duration-300 ${agentStates.moriarty.isActive ? 'ring-2 ring-red-400 shadow-lg' : ''}`}>
             <div className="flex items-center justify-between mb-2">
               <div className="flex items-center space-x-2">
                 <span className={`text-2xl transition-transform duration-300 ${agentStates.moriarty.isActive ? 'animate-bounce scale-110' : ''}`}>
                   {agentStates.moriarty.emoji}
                 </span>
-                <h3 className="font-bold text-gray-800">Moriarty</h3>
+                <h3 className="font-bold text-white">Moriarty</h3>
               </div>
-              <span className="text-3xl font-bold text-gray-800 transition-all duration-300 hover:scale-110">{agentStats.moriarty}</span>
+              <span className="text-3xl font-bold text-white transition-all duration-300 hover:scale-110">{agentStats.moriarty}</span>
             </div>
-            <p className={`text-sm transition-colors duration-300 ${agentStates.moriarty.isActive ? 'text-red-600 font-medium' : 'text-gray-600'}`}>
+            <p className={`text-sm transition-colors duration-300 ${agentStates.moriarty.isActive ? 'text-red-400 font-medium' : 'text-gray-300'}`}>
               {agentStates.moriarty.isActive ? agentStates.moriarty.activity : 'Counter theories'}
             </p>
-            <div className="mt-2 w-full bg-gray-200 rounded-full h-1">
+            <div className="mt-2 w-full bg-gray-700 rounded-full h-1">
               <div 
-                className="bg-gray-700 h-1 rounded-full transition-all duration-300"
+                className="bg-red-500 h-1 rounded-full transition-all duration-300"
                 style={{ width: `${Math.min(100, (agentStats.moriarty / 10) * 100)}%` }}
               ></div>
             </div>
@@ -449,7 +449,7 @@ export default function DemoPage() {
             
             <div 
               ref={memoriesScrollRef}
-              className="max-h-96 overflow-y-auto scroll-smooth bg-gray-900 rounded border border-gray-700"
+              className="max-h-96 overflow-y-auto scroll-smooth bg-gray-900 rounded border border-gray-700 p-2"
               style={{ 
                 scrollbarWidth: 'none',
                 msOverflowStyle: 'none'
@@ -485,7 +485,7 @@ export default function DemoPage() {
             
             <div 
               ref={eventsScrollRef}
-              className="max-h-96 overflow-y-auto scroll-smooth bg-gray-900 rounded border border-gray-700"
+              className="max-h-96 overflow-y-auto scroll-smooth bg-gray-900 rounded border border-gray-700 p-2"
               style={{ 
                 scrollbarWidth: 'none',
                 msOverflowStyle: 'none'
@@ -508,11 +508,11 @@ export default function DemoPage() {
 
         {/* Current Clue */}
         {currentStep < currentMystery.clues.length && (
-          <div className="mt-8 bg-white rounded-lg shadow-md p-6">
-            <h3 className="text-xl font-bold text-black mb-4">Current Clue</h3>
-            <div className="bg-gray-50 border-l-4 border-blue-500 p-4 rounded-r">
-              <p className="text-black">{currentMystery.clues[currentStep].content}</p>
-              <div className="flex items-center mt-2 text-sm text-gray-600">
+          <div className="mt-8 bg-gray-900 border border-gray-700 rounded-lg shadow-md p-6">
+            <h3 className="text-xl font-bold text-white mb-4">Current Clue</h3>
+            <div className="bg-gray-800 border-l-4 border-blue-500 p-4 rounded-r">
+              <p className="text-white">{currentMystery.clues[currentStep].content}</p>
+              <div className="flex items-center mt-2 text-sm text-gray-300">
                 <span className="capitalize">{currentMystery.clues[currentStep].category}</span>
                 <span className="mx-2">•</span>
                 <span>Relevance: {Math.round(currentMystery.clues[currentStep].relevance * 100)}%</span>
