@@ -60,6 +60,13 @@ export default function DemoPage() {
     // Update memories list for 'created' events
     if (event.type === 'created') {
       setMemories(prev => {
+        // Prevent duplicates by checking if memory ID already exists
+        const exists = prev.some(m => m.id === event.memory.id);
+        if (exists) {
+          console.log('🚫 Duplicate memory detected, skipping:', event.memory.id);
+          return prev;
+        }
+        
         const newMemories = [event.memory, ...prev.slice(0, 19)];
         // Auto-scroll memories to top after state update
         setTimeout(() => {
@@ -83,6 +90,10 @@ export default function DemoPage() {
     const setupSubscriptions = async () => {
       try {
         console.log('🔌 Setting up demo subscriptions...');
+        
+        // Force cleanup any existing subscriptions first
+        console.log('🧹 Force cleanup existing subscriptions...');
+        await subscriptionManager.cleanup();
         
         // Subscribe to all channels where agents publish
         const channels = [
@@ -325,7 +336,7 @@ export default function DemoPage() {
                 </div>
               ) : (
                 memories.map((memory, index) => (
-                  <MemoryCard key={memory.id} memory={memory} isNew={index < 3} />
+                  <MemoryCard key={`${memory.id}-${index}-${memory.metadata.created}`} memory={memory} isNew={index < 3} />
                 ))
               )}
             </div>
@@ -353,7 +364,7 @@ export default function DemoPage() {
                 </div>
               ) : (
                 events.map((event, index) => (
-                  <EventCard key={`${event.timestamp}-${index}`} event={event} />
+                  <EventCard key={`${event.timestamp}-${event.memory.id}-${index}`} event={event} />
                 ))
               )}
             </div>
