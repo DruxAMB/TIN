@@ -32,6 +32,10 @@ export default function DemoPage() {
   // Demo control
   const intervalRef = useRef<NodeJS.Timeout | null>(null);
   const subscriptionsRef = useRef<string[]>([]);
+  
+  // Auto-scroll refs
+  const memoriesScrollRef = useRef<HTMLDivElement>(null);
+  const eventsScrollRef = useRef<HTMLDivElement>(null);
 
   // Event handler for memory events
   const handleMemoryEvent = useCallback((event: MemoryEvent) => {
@@ -42,11 +46,29 @@ export default function DemoPage() {
     });
 
     // Update events list
-    setEvents(prev => [event, ...prev.slice(0, 49)]);
+    setEvents(prev => {
+      const newEvents = [event, ...prev.slice(0, 49)];
+      // Auto-scroll events to top after state update
+      setTimeout(() => {
+        if (eventsScrollRef.current) {
+          eventsScrollRef.current.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+      }, 100);
+      return newEvents;
+    });
 
     // Update memories list for 'created' events
     if (event.type === 'created') {
-      setMemories(prev => [event.memory, ...prev.slice(0, 19)]);
+      setMemories(prev => {
+        const newMemories = [event.memory, ...prev.slice(0, 19)];
+        // Auto-scroll memories to top after state update
+        setTimeout(() => {
+          if (memoriesScrollRef.current) {
+            memoriesScrollRef.current.scrollTo({ top: 0, behavior: 'smooth' });
+          }
+        }, 100);
+        return newMemories;
+      });
       
       // Update agent stats
       setAgentStats(prev => ({
@@ -179,11 +201,30 @@ export default function DemoPage() {
           <h2 className="text-xl font-bold text-black mb-3">{currentMystery.title}</h2>
           <p className="text-gray-600 mb-4">{currentMystery.description}</p>
           
-          <div className="flex items-center justify-between">
-            <div className="text-sm text-gray-500">
-              Progress: {currentStep}/{currentMystery.clues.length} clues analyzed
+          {/* Progress Bar */}
+          <div className="mb-4">
+            <div className="flex justify-between text-sm text-gray-600 mb-2">
+              <span>Progress: {currentStep}/{currentMystery.clues.length} clues analyzed</span>
+              <span>{Math.round((currentStep / currentMystery.clues.length) * 100)}%</span>
             </div>
-            <div className="flex items-center space-x-2">
+            <div className="w-full bg-gray-200 rounded-full h-2">
+              <div 
+                className="bg-blue-600 h-2 rounded-full transition-all duration-500 ease-out"
+                style={{ width: `${(currentStep / currentMystery.clues.length) * 100}%` }}
+              ></div>
+            </div>
+          </div>
+          
+          <div className="flex items-center justify-between">
+            <div className="flex items-center space-x-4">
+              {/* Live Status Indicator */}
+              {isRunning && (
+                <div className="flex items-center space-x-2 text-green-600">
+                  <div className="w-2 h-2 bg-green-500 rounded-full animate-pulse"></div>
+                  <span className="text-sm font-medium">Analyzing...</span>
+                </div>
+              )}
+              
               {!isRunning ? (
                 <button
                   onClick={startDemo}
@@ -216,28 +257,46 @@ export default function DemoPage() {
 
         {/* Agent Status */}
         <div className="grid grid-cols-3 gap-6 mb-8">
-          <div className="bg-white rounded-lg shadow-md p-4">
+          <div className="bg-white rounded-lg shadow-md p-4 border-l-4 border-black hover:shadow-lg transition-shadow">
             <div className="flex items-center justify-between mb-2">
               <h3 className="font-bold text-black">Sherlock Holmes</h3>
-              <span className="text-2xl font-bold text-black">{agentStats.sherlock}</span>
+              <span className="text-3xl font-bold text-black transition-all duration-300 hover:scale-110">{agentStats.sherlock}</span>
             </div>
             <p className="text-sm text-gray-600">Logical deductions</p>
+            <div className="mt-2 w-full bg-gray-200 rounded-full h-1">
+              <div 
+                className="bg-black h-1 rounded-full transition-all duration-300"
+                style={{ width: `${Math.min(100, (agentStats.sherlock / 10) * 100)}%` }}
+              ></div>
+            </div>
           </div>
 
-          <div className="bg-white rounded-lg shadow-md p-4">
+          <div className="bg-white rounded-lg shadow-md p-4 border-l-4 border-gray-500 hover:shadow-lg transition-shadow">
             <div className="flex items-center justify-between mb-2">
               <h3 className="font-bold text-gray-600">Dr. Watson</h3>
-              <span className="text-2xl font-bold text-gray-600">{agentStats.watson}</span>
+              <span className="text-3xl font-bold text-gray-600 transition-all duration-300 hover:scale-110">{agentStats.watson}</span>
             </div>
             <p className="text-sm text-gray-600">Medical insights</p>
+            <div className="mt-2 w-full bg-gray-200 rounded-full h-1">
+              <div 
+                className="bg-gray-500 h-1 rounded-full transition-all duration-300"
+                style={{ width: `${Math.min(100, (agentStats.watson / 10) * 100)}%` }}
+              ></div>
+            </div>
           </div>
 
-          <div className="bg-white rounded-lg shadow-md p-4">
+          <div className="bg-white rounded-lg shadow-md p-4 border-l-4 border-gray-700 hover:shadow-lg transition-shadow">
             <div className="flex items-center justify-between mb-2">
               <h3 className="font-bold text-gray-800">Moriarty</h3>
-              <span className="text-2xl font-bold text-gray-800">{agentStats.moriarty}</span>
+              <span className="text-3xl font-bold text-gray-800 transition-all duration-300 hover:scale-110">{agentStats.moriarty}</span>
             </div>
             <p className="text-sm text-gray-600">Counter theories</p>
+            <div className="mt-2 w-full bg-gray-200 rounded-full h-1">
+              <div 
+                className="bg-gray-700 h-1 rounded-full transition-all duration-300"
+                style={{ width: `${Math.min(100, (agentStats.moriarty / 10) * 100)}%` }}
+              ></div>
+            </div>
           </div>
         </div>
 
@@ -246,12 +305,20 @@ export default function DemoPage() {
           
           {/* Live Memory Stream */}
           <div className="bg-white rounded-lg shadow-md p-6">
-            <h3 className="text-xl font-bold text-black mb-4 flex items-center">
-              <Brain className="w-5 h-5 mr-2" />
-              Live Memory Stream
+            <h3 className="text-xl font-bold text-black mb-4 flex items-center justify-between">
+              <div className="flex items-center">
+                <Brain className="w-5 h-5 mr-2" />
+                Live Memory Stream
+              </div>
+              <div className="text-sm text-gray-500 bg-gray-100 px-2 py-1 rounded">
+                {memories.length} memories
+              </div>
             </h3>
             
-            <div className="space-y-3 max-h-96 overflow-y-auto">
+            <div 
+              ref={memoriesScrollRef}
+              className="space-y-3 max-h-96 overflow-y-auto scroll-smooth"
+            >
               {memories.length === 0 ? (
                 <div className="text-center py-8 text-gray-500">
                   No memories yet. Start the demo to see agents think!
@@ -266,12 +333,20 @@ export default function DemoPage() {
 
           {/* Real-time Events */}
           <div className="bg-white rounded-lg shadow-md p-6">
-            <h3 className="text-xl font-bold text-black mb-4 flex items-center">
-              <Zap className="w-5 h-5 mr-2" />
-              Real-time Events
+            <h3 className="text-xl font-bold text-black mb-4 flex items-center justify-between">
+              <div className="flex items-center">
+                <Zap className="w-5 h-5 mr-2" />
+                Real-time Events
+              </div>
+              <div className="text-sm text-gray-500 bg-gray-100 px-2 py-1 rounded">
+                {events.length} events
+              </div>
             </h3>
             
-            <div className="space-y-2 max-h-96 overflow-y-auto">
+            <div 
+              ref={eventsScrollRef}
+              className="space-y-2 max-h-96 overflow-y-auto scroll-smooth"
+            >
               {events.length === 0 ? (
                 <div className="text-center py-8 text-gray-500">
                   No events yet. Events will appear as agents collaborate.
@@ -328,7 +403,7 @@ function MemoryCard({ memory, isNew }: { memory: AgentMemory; isNew: boolean }) 
   };
 
   return (
-    <div className={`border-l-4 ${agentColors[memory.agentType]} rounded-r p-3 border border-gray-200 ${isNew ? 'animate-pulse' : ''}`}>
+    <div className={`border-l-4 ${agentColors[memory.agentType]} rounded-r p-3 border border-gray-200 transition-all duration-300 hover:shadow-md ${isNew ? 'animate-bounce' : ''}`}>
       <div className="flex justify-between items-start mb-2">
         <span className="text-xs text-gray-600 capitalize font-medium">{memory.agentType}</span>
         <span className="text-xs text-gray-500 flex items-center">
@@ -358,7 +433,7 @@ function EventCard({ event }: { event: MemoryEvent }) {
   };
 
   return (
-    <div className={`border-l-4 ${eventColors[event.type]} bg-gray-50 rounded-r p-2 border border-gray-200`}>
+    <div className={`border-l-4 ${eventColors[event.type]} bg-gray-50 rounded-r p-2 border border-gray-200 transition-all duration-200 hover:shadow-sm hover:bg-gray-100`}>
       <div className="flex justify-between items-center text-xs mb-1">
         <span className="text-black capitalize font-medium">
           {event.type.replace('_', ' ')}
