@@ -433,10 +433,10 @@ export default function DemoPage() {
         </div>
 
         {/* Live Streams */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+        <div className="grid grid-cols-1 lg:grid-cols-2">
           
           {/* Live Memory Stream */}
-          <div className="bg-black rounded-lg shadow-md p-6 border border-gray-800">
+          <div className="bg-black rounded-l-lg shadow-md p-6 border border-gray-800">
             <h3 className="text-xl font-bold text-green-400 mb-4 flex items-center justify-between font-mono">
               <div className="flex items-center">
                 <Brain className="w-5 h-5 mr-2" />
@@ -449,10 +449,16 @@ export default function DemoPage() {
             
             <div 
               ref={memoriesScrollRef}
-              className="max-h-96 overflow-y-auto scroll-smooth bg-gray-900 rounded border border-gray-700 p-4"
+              className="max-h-96 overflow-y-auto scroll-smooth bg-gray-900 rounded border border-gray-700"
+              style={{ 
+                scrollbarWidth: 'none',
+                msOverflowStyle: 'none'
+              } as React.CSSProperties & { 
+                WebkitScrollbar?: string 
+              }}
             >
               {memories.length === 0 ? (
-                <div className="text-center py-8 text-green-500 font-mono">
+                <div className="text-center text-sm py-8 text-green-500 font-mono">
                   {"> Initializing memory stream... waiting for agent thoughts"}
                 </div>
               ) : (
@@ -466,7 +472,7 @@ export default function DemoPage() {
           </div>
 
           {/* Real-time Events */}
-          <div className="bg-black rounded-lg shadow-md p-6 border border-gray-800">
+          <div className="bg-black rounded-r-lg shadow-md p-6 border border-gray-800">
             <h3 className="text-xl font-bold text-green-400 mb-4 flex items-center justify-between font-mono">
               <div className="flex items-center">
                 <Zap className="w-5 h-5 mr-2" />
@@ -479,10 +485,14 @@ export default function DemoPage() {
             
             <div 
               ref={eventsScrollRef}
-              className="max-h-96 overflow-y-auto scroll-smooth bg-gray-900 rounded border border-gray-700 p-4"
+              className="max-h-96 overflow-y-auto scroll-smooth bg-gray-900 rounded border border-gray-700"
+              style={{ 
+                scrollbarWidth: 'none',
+                msOverflowStyle: 'none'
+              } as React.CSSProperties}
             >
               {events.length === 0 ? (
-                <div className="text-center py-8 text-green-500 font-mono">
+                <div className="text-center text-sm py-8 text-green-500 font-mono">
                   {"> Waiting for events... agents will collaborate soon"}
                 </div>
               ) : (
