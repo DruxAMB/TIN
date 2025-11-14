@@ -22,6 +22,13 @@ export default function DemoPage() {
     moriarty: 0
   });
 
+  // Agent status states for emoji animations
+  const [agentStates, setAgentStates] = useState({
+    sherlock: { emoji: '🤔', activity: 'idle', isActive: false },
+    watson: { emoji: '🩺', activity: 'idle', isActive: false },
+    moriarty: { emoji: '😈', activity: 'idle', isActive: false }
+  });
+
   // Agents
   const agents = useRef({
     sherlock: new SherlockAgent(),
@@ -36,6 +43,31 @@ export default function DemoPage() {
   // Auto-scroll refs
   const memoriesScrollRef = useRef<HTMLDivElement>(null);
   const eventsScrollRef = useRef<HTMLDivElement>(null);
+
+  // Agent state management
+  const updateAgentState = (agentType: string, emoji: string, activity: string, duration = 2000) => {
+    setAgentStates(prev => ({
+      ...prev,
+      [agentType]: { emoji, activity, isActive: true }
+    }));
+
+    // Reset to idle after duration
+    setTimeout(() => {
+      const idleEmojis = {
+        sherlock: '🤔',
+        watson: '🩺', 
+        moriarty: '😈'
+      };
+      setAgentStates(prev => ({
+        ...prev,
+        [agentType]: { 
+          emoji: idleEmojis[agentType as keyof typeof idleEmojis], 
+          activity: 'idle', 
+          isActive: false 
+        }
+      }));
+    }, duration);
+  };
 
   // Event handler for memory events
   const handleMemoryEvent = useCallback((event: MemoryEvent) => {
@@ -89,6 +121,31 @@ export default function DemoPage() {
         [event.memory.agentType]: prev[event.memory.agentType as keyof typeof prev] + 1
       }));
 
+      // 🎭 Update agent emoji based on memory type
+      const memoryEmojis = {
+        sherlock: {
+          deduction: '🔍',
+          observation: '👁️',
+          theory: '💡'
+        },
+        watson: {
+          observation: '🩺',
+          evidence: '🧪',
+          theory: '📊'
+        },
+        moriarty: {
+          contradiction: '⚡',
+          theory: '🧠',
+          observation: '👀'
+        }
+      };
+
+      const agentEmojis = memoryEmojis[event.memory.agentType as keyof typeof memoryEmojis];
+      const emoji = agentEmojis?.[event.memory.content.type as keyof typeof agentEmojis] || '💭';
+      const activity = `Creating ${event.memory.content.type}`;
+      
+      updateAgentState(event.memory.agentType, emoji, activity);
+
       // 🤖 AGENT COMMUNICATION: Make other agents react to this memory
       setTimeout(async () => {
         try {
@@ -104,6 +161,17 @@ export default function DemoPage() {
           const totalReactions = reactions.flat().length;
           if (totalReactions > 0) {
             console.log(`🔄 Generated ${totalReactions} agent reactions`);
+            
+            // 💬 Show communication animations
+            if (event.memory.agentType !== 'sherlock' && reactions[0].length > 0) {
+              updateAgentState('sherlock', '💬', 'Reacting to ' + event.memory.agentType, 1500);
+            }
+            if (event.memory.agentType !== 'watson' && reactions[1].length > 0) {
+              updateAgentState('watson', '💬', 'Reacting to ' + event.memory.agentType, 1500);
+            }
+            if (event.memory.agentType !== 'moriarty' && reactions[2].length > 0) {
+              updateAgentState('moriarty', '💬', 'Reacting to ' + event.memory.agentType, 1500);
+            }
           }
         } catch (error) {
           console.error('❌ Error in agent communication:', error);
@@ -173,6 +241,11 @@ export default function DemoPage() {
       console.log(`🔍 Step ${currentStep + 1}: Analyzing "${clue.content}"`);
 
       try {
+        // 🤖 Show analyzing animations
+        updateAgentState('sherlock', '🔍', 'Analyzing clue', 3000);
+        updateAgentState('watson', '🧪', 'Analyzing clue', 3000);
+        updateAgentState('moriarty', '🧠', 'Analyzing clue', 3000);
+
         // Each agent analyzes the clue
         await Promise.all([
           agents.current.sherlock.analyzeClue(clue, currentMystery.id),
@@ -295,12 +368,19 @@ export default function DemoPage() {
 
         {/* Agent Status */}
         <div className="grid grid-cols-3 gap-6 mb-8">
-          <div className="bg-white rounded-lg shadow-md p-4 border-l-4 border-black hover:shadow-lg transition-shadow">
+          <div className={`bg-white rounded-lg shadow-md p-4 border-l-4 border-black hover:shadow-lg transition-all duration-300 ${agentStates.sherlock.isActive ? 'ring-2 ring-blue-400 shadow-lg' : ''}`}>
             <div className="flex items-center justify-between mb-2">
-              <h3 className="font-bold text-black">Sherlock Holmes</h3>
+              <div className="flex items-center space-x-2">
+                <span className={`text-2xl transition-transform duration-300 ${agentStates.sherlock.isActive ? 'animate-bounce scale-110' : ''}`}>
+                  {agentStates.sherlock.emoji}
+                </span>
+                <h3 className="font-bold text-black">Sherlock Holmes</h3>
+              </div>
               <span className="text-3xl font-bold text-black transition-all duration-300 hover:scale-110">{agentStats.sherlock}</span>
             </div>
-            <p className="text-sm text-gray-600">Logical deductions</p>
+            <p className={`text-sm transition-colors duration-300 ${agentStates.sherlock.isActive ? 'text-blue-600 font-medium' : 'text-gray-600'}`}>
+              {agentStates.sherlock.isActive ? agentStates.sherlock.activity : 'Logical deductions'}
+            </p>
             <div className="mt-2 w-full bg-gray-200 rounded-full h-1">
               <div 
                 className="bg-black h-1 rounded-full transition-all duration-300"
@@ -309,12 +389,19 @@ export default function DemoPage() {
             </div>
           </div>
 
-          <div className="bg-white rounded-lg shadow-md p-4 border-l-4 border-gray-500 hover:shadow-lg transition-shadow">
+          <div className={`bg-white rounded-lg shadow-md p-4 border-l-4 border-gray-500 hover:shadow-lg transition-all duration-300 ${agentStates.watson.isActive ? 'ring-2 ring-green-400 shadow-lg' : ''}`}>
             <div className="flex items-center justify-between mb-2">
-              <h3 className="font-bold text-gray-600">Dr. Watson</h3>
+              <div className="flex items-center space-x-2">
+                <span className={`text-2xl transition-transform duration-300 ${agentStates.watson.isActive ? 'animate-bounce scale-110' : ''}`}>
+                  {agentStates.watson.emoji}
+                </span>
+                <h3 className="font-bold text-gray-600">Dr. Watson</h3>
+              </div>
               <span className="text-3xl font-bold text-gray-600 transition-all duration-300 hover:scale-110">{agentStats.watson}</span>
             </div>
-            <p className="text-sm text-gray-600">Medical insights</p>
+            <p className={`text-sm transition-colors duration-300 ${agentStates.watson.isActive ? 'text-green-600 font-medium' : 'text-gray-600'}`}>
+              {agentStates.watson.isActive ? agentStates.watson.activity : 'Medical insights'}
+            </p>
             <div className="mt-2 w-full bg-gray-200 rounded-full h-1">
               <div 
                 className="bg-gray-500 h-1 rounded-full transition-all duration-300"
@@ -323,12 +410,19 @@ export default function DemoPage() {
             </div>
           </div>
 
-          <div className="bg-white rounded-lg shadow-md p-4 border-l-4 border-gray-700 hover:shadow-lg transition-shadow">
+          <div className={`bg-white rounded-lg shadow-md p-4 border-l-4 border-gray-700 hover:shadow-lg transition-all duration-300 ${agentStates.moriarty.isActive ? 'ring-2 ring-red-400 shadow-lg' : ''}`}>
             <div className="flex items-center justify-between mb-2">
-              <h3 className="font-bold text-gray-800">Moriarty</h3>
+              <div className="flex items-center space-x-2">
+                <span className={`text-2xl transition-transform duration-300 ${agentStates.moriarty.isActive ? 'animate-bounce scale-110' : ''}`}>
+                  {agentStates.moriarty.emoji}
+                </span>
+                <h3 className="font-bold text-gray-800">Moriarty</h3>
+              </div>
               <span className="text-3xl font-bold text-gray-800 transition-all duration-300 hover:scale-110">{agentStats.moriarty}</span>
             </div>
-            <p className="text-sm text-gray-600">Counter theories</p>
+            <p className={`text-sm transition-colors duration-300 ${agentStates.moriarty.isActive ? 'text-red-600 font-medium' : 'text-gray-600'}`}>
+              {agentStates.moriarty.isActive ? agentStates.moriarty.activity : 'Counter theories'}
+            </p>
             <div className="mt-2 w-full bg-gray-200 rounded-full h-1">
               <div 
                 className="bg-gray-700 h-1 rounded-full transition-all duration-300"
