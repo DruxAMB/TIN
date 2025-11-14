@@ -45,13 +45,16 @@ export default function DemoPage() {
       description: event.memory.content.description?.substring(0, 50) + '...'
     });
 
-    // Update events list
+    // Update events list (append at bottom like terminal)
     setEvents(prev => {
-      const newEvents = [event, ...prev.slice(0, 49)];
-      // Auto-scroll events to top after state update
+      const newEvents = [...prev, event].slice(-50); // Keep last 50 events
+      // Auto-scroll to bottom to show latest (like terminal/console)
       setTimeout(() => {
         if (eventsScrollRef.current) {
-          eventsScrollRef.current.scrollTo({ top: 0, behavior: 'smooth' });
+          eventsScrollRef.current.scrollTo({ 
+            top: eventsScrollRef.current.scrollHeight, 
+            behavior: 'smooth' 
+          });
         }
       }, 100);
       return newEvents;
@@ -67,11 +70,14 @@ export default function DemoPage() {
           return prev;
         }
         
-        const newMemories = [event.memory, ...prev.slice(0, 19)];
-        // Auto-scroll memories to top after state update
+        const newMemories = [...prev, event.memory].slice(-20); // Keep last 20 memories
+        // Auto-scroll to bottom to show latest (like terminal/console) 
         setTimeout(() => {
           if (memoriesScrollRef.current) {
-            memoriesScrollRef.current.scrollTo({ top: 0, behavior: 'smooth' });
+            memoriesScrollRef.current.scrollTo({ 
+              top: memoriesScrollRef.current.scrollHeight, 
+              behavior: 'smooth' 
+            });
           }
         }, 100);
         return newMemories;
@@ -336,7 +342,7 @@ export default function DemoPage() {
                 </div>
               ) : (
                 memories.map((memory, index) => (
-                  <MemoryCard key={`${memory.id}-${index}-${memory.metadata.created}`} memory={memory} isNew={index < 3} />
+                  <MemoryCard key={`${memory.id}-${index}-${memory.metadata.created}`} memory={memory} isNew={index >= memories.length - 3} />
                 ))
               )}
             </div>
@@ -414,7 +420,7 @@ function MemoryCard({ memory, isNew }: { memory: AgentMemory; isNew: boolean }) 
   };
 
   return (
-    <div className={`border-l-4 ${agentColors[memory.agentType]} rounded-r p-3 border border-gray-200 transition-all duration-300 hover:shadow-md ${isNew ? 'animate-bounce' : ''}`}>
+    <div className={`border-l-4 ${agentColors[memory.agentType]} rounded-r p-3 border border-gray-200 transition-all duration-300 hover:shadow-md ${isNew ? 'bg-green-50 border-green-200' : ''}`}>
       <div className="flex justify-between items-start mb-2">
         <span className="text-xs text-gray-600 capitalize font-medium">{memory.agentType}</span>
         <span className="text-xs text-gray-500 flex items-center">
