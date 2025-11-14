@@ -28,10 +28,26 @@ export default function DemoPage() {
   // Set up event subscriptions
   useEffect(() => {
     const handleMemoryEvent = (event: MemoryEvent) => {
-      console.log('🎯 UI received event:', event);
-      setEvents(prev => [event, ...prev.slice(0, 49)]); // Keep last 50 events
+      console.log('🎯 UI received event:', {
+        type: event.type,
+        agentType: event.memory.agentType,
+        agentId: event.memory.agentId,
+        channel: event.channel,
+        description: event.memory.content.description
+      });
+      
+      setEvents(prev => {
+        const newEvents = [event, ...prev.slice(0, 49)];
+        console.log(`📊 Total events: ${newEvents.length}`);
+        return newEvents;
+      });
+      
       if (event.type === 'created') {
-        setMemories(prev => [event.memory, ...prev]);
+        setMemories(prev => {
+          const newMemories = [event.memory, ...prev];
+          console.log(`🧠 Total memories: ${newMemories.length}, Agent: ${event.memory.agentType}`);
+          return newMemories;
+        });
       }
     };
 
@@ -46,7 +62,12 @@ export default function DemoPage() {
         const conflictsSub = await subscriptionManager.subscribe('memories:conflicts', handleMemoryEvent);
         const urgentSub = await subscriptionManager.subscribe('memories:urgent', handleMemoryEvent);
         
-        subscriptionIds = [globalSub, conflictsSub, urgentSub];
+        // Subscribe to agent-specific channels
+        const sherlockSub = await subscriptionManager.subscribe('memories:agent:sherlock_001', handleMemoryEvent);
+        const watsonSub = await subscriptionManager.subscribe('memories:agent:watson_001', handleMemoryEvent);
+        const moriartySub = await subscriptionManager.subscribe('memories:agent:moriarty_001', handleMemoryEvent);
+        
+        subscriptionIds = [globalSub, conflictsSub, urgentSub, sherlockSub, watsonSub, moriartySub];
         console.log('✅ UI subscriptions registered:', subscriptionIds);
       } catch (error) {
         console.error('❌ Failed to set up UI subscriptions:', error);
@@ -84,7 +105,7 @@ export default function DemoPage() {
         
         // Each agent analyzes the clue
         try {
-          console.log(`🔍 Analyzing clue: "${clue}"`);
+          console.log(`🔍 Analyzing clue: "${clue.content}"`);
           const [sherlockMemories, watsonMemories, moriartyMemories] = await Promise.all([
             agents.sherlock.analyzeClue(clue, currentMystery.id),
             agents.watson.analyzeClue(clue, currentMystery.id),
