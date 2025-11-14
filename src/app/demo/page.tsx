@@ -46,6 +46,7 @@ export default function DemoPage() {
 
   // Rate limiting for reactions (prevent spam)
   const reactionTimeouts = useRef<Set<string>>(new Set());
+  const pendingReactions = useRef<Set<NodeJS.Timeout>>(new Set());
 
   // Agent state management
   const updateAgentState = (agentType: string, emoji: string, activity: string, duration = 2000) => {
@@ -154,11 +155,20 @@ export default function DemoPage() {
       const isReaction = event.memory.content?.type?.includes('reaction') || event.memory.content?.type?.includes('response');
       const reactionKey = `${event.memory.agentType}-${event.memory.id}`;
       
-      if (!isReaction && !reactionTimeouts.current.has(reactionKey)) {
+      if (!isReaction && !reactionTimeouts.current.has(reactionKey) && isRunning) {
         // Add to rate limiter
         reactionTimeouts.current.add(reactionKey);
         setTimeout(() => reactionTimeouts.current.delete(reactionKey), 5000); // 5 second cooldown
-        setTimeout(async () => {
+        
+        const reactionTimeout = setTimeout(async () => {
+          // Remove from pending set when executing
+          pendingReactions.current.delete(reactionTimeout);
+          
+          // Double-check demo is still running before processing reactions
+          if (!isRunning) {
+            console.log('⏸️ Demo paused, skipping agent reactions');  
+            return;
+          }
           try {
             console.log(`💬 Triggering agent reactions to ${event.memory.agentType}'s memory`);
             
@@ -188,9 +198,12 @@ export default function DemoPage() {
             console.error('❌ Error in agent communication:', error);
           }
         }, 1000); // 1 second delay to let the original memory settle
+        
+        // Track this timeout so we can clear it if needed
+        pendingReactions.current.add(reactionTimeout);
       }
     }
-  }, []);
+  }, [isRunning]);
 
   // Set up subscriptions once
   useEffect(() => {
@@ -289,6 +302,11 @@ export default function DemoPage() {
 
   const pauseDemo = () => {
     setIsRunning(false);
+    
+    // Clear all pending reaction timeouts
+    pendingReactions.current.forEach(timeout => clearTimeout(timeout));
+    pendingReactions.current.clear();
+    
     console.log('⏸️ Demo paused');
   };
 
@@ -298,6 +316,12 @@ export default function DemoPage() {
     setMemories([]);
     setEvents([]);
     setAgentStats({ sherlock: 0, watson: 0, moriarty: 0 });
+    
+    // Clear all pending reaction timeouts and rate limiters
+    pendingReactions.current.forEach(timeout => clearTimeout(timeout));
+    pendingReactions.current.clear();
+    reactionTimeouts.current.clear();
+    
     console.log('🔄 Demo reset');
   };
 
