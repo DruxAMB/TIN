@@ -7,6 +7,7 @@ export class SubscriptionManager {
   private subscriptions = new Map<string, EventCallback[]>();
   private arkivSubscriptions = new Map<string, any>(); // Store Arkiv subscription objects
   private subscriptionIds = new Map<string, { channel: string; callback: EventCallback }>(); // Track individual subscriptions
+  private static instance: SubscriptionManager | null = null;
 
   /**
    * Subscribe to memory events on a specific channel
@@ -259,7 +260,17 @@ export class SubscriptionManager {
     this.arkivSubscriptions.clear();
     this.subscriptionIds.clear();
   }
+  /**
+   * Get singleton instance
+   */
+  static getInstance(): SubscriptionManager {
+    if (!SubscriptionManager.instance) {
+      SubscriptionManager.instance = new SubscriptionManager();
+      console.log('🔧 Created new SubscriptionManager singleton');
+    }
+    return SubscriptionManager.instance;
+  }
 }
 
 // Export singleton instance
-export const subscriptionManager = new SubscriptionManager();
+export const subscriptionManager = SubscriptionManager.getInstance();
