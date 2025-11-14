@@ -44,6 +44,9 @@ export default function DemoPage() {
   const memoriesScrollRef = useRef<HTMLDivElement>(null);
   const eventsScrollRef = useRef<HTMLDivElement>(null);
 
+  // Rate limiting for reactions (prevent spam)
+  const reactionTimeouts = useRef<Set<string>>(new Set());
+
   // Agent state management
   const updateAgentState = (agentType: string, emoji: string, activity: string, duration = 2000) => {
     setAgentStates(prev => ({
@@ -147,16 +150,24 @@ export default function DemoPage() {
       updateAgentState(event.memory.agentType, emoji, activity);
 
       // 🤖 AGENT COMMUNICATION: Make other agents react to this memory
-      setTimeout(async () => {
-        try {
-          console.log(`💬 Triggering agent reactions to ${event.memory.agentType}'s memory`);
-          
-          const reactions = await Promise.all([
-            // Each agent reacts to memories from other agents
-            event.memory.agentType !== 'sherlock' ? agents.current.sherlock.reactToMemory(event.memory) : [],
-            event.memory.agentType !== 'watson' ? agents.current.watson.reactToMemory(event.memory) : [],
-            event.memory.agentType !== 'moriarty' ? agents.current.moriarty.reactToMemory(event.memory) : []
-          ]);
+      // ⚠️ PREVENT INFINITE LOOPS: Only react to original clue analysis, not to reactions
+      const isReaction = event.memory.content?.type?.includes('reaction') || event.memory.content?.type?.includes('response');
+      const reactionKey = `${event.memory.agentType}-${event.memory.id}`;
+      
+      if (!isReaction && !reactionTimeouts.current.has(reactionKey)) {
+        // Add to rate limiter
+        reactionTimeouts.current.add(reactionKey);
+        setTimeout(() => reactionTimeouts.current.delete(reactionKey), 5000); // 5 second cooldown
+        setTimeout(async () => {
+          try {
+            console.log(`💬 Triggering agent reactions to ${event.memory.agentType}'s memory`);
+            
+            const reactions = await Promise.all([
+              // Each agent reacts to memories from other agents
+              event.memory.agentType !== 'sherlock' ? agents.current.sherlock.reactToMemory(event.memory) : [],
+              event.memory.agentType !== 'watson' ? agents.current.watson.reactToMemory(event.memory) : [],
+              event.memory.agentType !== 'moriarty' ? agents.current.moriarty.reactToMemory(event.memory) : []
+            ]);
           
           const totalReactions = reactions.flat().length;
           if (totalReactions > 0) {
@@ -173,10 +184,11 @@ export default function DemoPage() {
               updateAgentState('moriarty', '💬', 'Reacting to ' + event.memory.agentType, 1500);
             }
           }
-        } catch (error) {
-          console.error('❌ Error in agent communication:', error);
-        }
-      }, 1000); // 1 second delay to let the original memory settle
+          } catch (error) {
+            console.error('❌ Error in agent communication:', error);
+          }
+        }, 1000); // 1 second delay to let the original memory settle
+      }
     }
   }, []);
 
@@ -449,7 +461,7 @@ export default function DemoPage() {
             
             <div 
               ref={memoriesScrollRef}
-              className="max-h-96 overflow-y-auto scroll-smooth bg-black rounded border border-gray-700 p-2"
+              className="max-h-96 overflow-y-auto scroll-smooth bg-black rounded border border-gray-700 p-4 pb-20"
               style={{ 
                 scrollbarWidth: 'none',
                 msOverflowStyle: 'none'
@@ -485,7 +497,7 @@ export default function DemoPage() {
             
             <div 
               ref={eventsScrollRef}
-              className="max-h-96 overflow-y-auto scroll-smooth bg-black rounded border border-gray-700 p-2"
+              className="max-h-96 overflow-y-auto scroll-smooth bg-black rounded border border-gray-700 p-4 pb-20"
               style={{ 
                 scrollbarWidth: 'none',
                 msOverflowStyle: 'none'
@@ -510,7 +522,7 @@ export default function DemoPage() {
         {currentStep < currentMystery.clues.length && (
           <div className="mt-8 bg-black border border-gray-700 rounded-lg shadow-md p-6">
             <h3 className="text-xl font-bold text-white mb-4">Current Clue</h3>
-            <div className="bg-gray-800 border-l-4 border-blue-500 p-4 rounded-r">
+            <div className="bg-black border-l-4 border-blue-500 p-4 rounded-r">
               <p className="text-white">{currentMystery.clues[currentStep].content}</p>
               <div className="flex items-center mt-2 text-sm text-gray-300">
                 <span className="capitalize">{currentMystery.clues[currentStep].category}</span>
