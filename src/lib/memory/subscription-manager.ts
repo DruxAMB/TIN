@@ -21,10 +21,18 @@ export class SubscriptionManager {
       // Set up Arkiv subscription if this is the first subscriber for this channel
       if (!this.arkivSubscriptions.has(channel)) {
         const client = await getArkivClient();
-        const arkivSub = await client.subscribe(channel, (data: any) => {
-          this.handleArkivEvent(channel, data);
-        });
-        this.arkivSubscriptions.set(channel, arkivSub);
+        
+        // Check if client has subscribe method (real vs mock client)
+        if (typeof client.subscribe === 'function') {
+          const arkivSub = await client.subscribe(channel, (data: any) => {
+            this.handleArkivEvent(channel, data);
+          });
+          this.arkivSubscriptions.set(channel, arkivSub);
+        } else {
+          console.warn(`Arkiv client doesn't support subscriptions. Channel: ${channel}`);
+          // Set placeholder subscription for tracking
+          this.arkivSubscriptions.set(channel, { channel, mock: true });
+        }
       }
 
       // Return subscription ID for unsubscribing
