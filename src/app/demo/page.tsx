@@ -349,29 +349,31 @@ export default function DemoPage() {
           </div>
 
           {/* Real-time Events */}
-          <div className="bg-white rounded-lg shadow-md p-6">
-            <h3 className="text-xl font-bold text-black mb-4 flex items-center justify-between">
+          <div className="bg-black rounded-lg shadow-md p-6 border border-gray-800">
+            <h3 className="text-xl font-bold text-green-400 mb-4 flex items-center justify-between font-mono">
               <div className="flex items-center">
                 <Zap className="w-5 h-5 mr-2" />
                 Real-time Events
               </div>
-              <div className="text-sm text-gray-500 bg-gray-100 px-2 py-1 rounded">
+              <div className="text-sm text-green-500 bg-gray-900 px-2 py-1 rounded border border-green-800">
                 {events.length} events
               </div>
             </h3>
             
             <div 
               ref={eventsScrollRef}
-              className="space-y-2 max-h-96 overflow-y-auto scroll-smooth"
+              className="max-h-96 overflow-y-auto scroll-smooth bg-gray-900 rounded border border-gray-700 p-4"
             >
               {events.length === 0 ? (
-                <div className="text-center py-8 text-gray-500">
-                  No events yet. Events will appear as agents collaborate.
+                <div className="text-center py-8 text-green-500 font-mono">
+                  {"> Waiting for events... agents will collaborate soon"}
                 </div>
               ) : (
-                events.map((event, index) => (
-                  <EventCard key={`${event.timestamp}-${event.memory.id}-${index}`} event={event} />
-                ))
+                <div className="space-y-1 font-mono text-sm">
+                  {events.map((event, index) => (
+                    <TerminalEventLine key={`${event.timestamp}-${event.memory.id}-${index}`} event={event} />
+                  ))}
+                </div>
               )}
             </div>
           </div>
@@ -439,29 +441,26 @@ function MemoryCard({ memory, isNew }: { memory: AgentMemory; isNew: boolean }) 
   );
 }
 
-// Event Card Component  
-function EventCard({ event }: { event: MemoryEvent }) {
-  const eventColors = {
-    created: 'border-l-green-500',
-    updated: 'border-l-blue-500',
-    expired: 'border-l-gray-400',
-    conflict_detected: 'border-l-red-500',
-    linked: 'border-l-purple-500'
+// Terminal Event Line Component  
+function TerminalEventLine({ event }: { event: MemoryEvent }) {
+  const eventPrefix = {
+    created: '[+]',
+    updated: '[~]', 
+    expired: '[-]',
+    conflict_detected: '[!]',
+    linked: '[>]'
   };
 
+  const timestamp = new Date(event.timestamp).toLocaleTimeString();
+  const agent = event.memory.agentType.toUpperCase();
+  const description = event.memory.content.description;
+  
   return (
-    <div className={`border-l-4 ${eventColors[event.type]} bg-gray-50 rounded-r p-2 border border-gray-200 transition-all duration-200 hover:shadow-sm hover:bg-gray-100`}>
-      <div className="flex justify-between items-center text-xs mb-1">
-        <span className="text-black capitalize font-medium">
-          {event.type.replace('_', ' ')}
-        </span>
-        <span className="text-gray-500">
-          {new Date(event.timestamp).toLocaleTimeString()}
-        </span>
-      </div>
-      <p className="text-gray-600 text-xs">
-        <span className="capitalize">{event.memory.agentType}:</span> {event.memory.content.description}
-      </p>
+    <div className="text-green-400 hover:text-green-300 transition-colors cursor-default">
+      <span className="text-green-500">{timestamp}</span>
+      <span className="text-green-600 mx-2">{eventPrefix[event.type]}</span>
+      <span className="text-green-400">{agent}:</span>
+      <span className="text-green-300 ml-2">{description}</span>
     </div>
   );
 }
