@@ -1,4 +1,4 @@
-import { getArkivClient } from '../arkiv/test-integration';
+import { getArkivClient } from '../arkiv/client';
 import { AgentMemory, MemoryFilter, MemoryQuery, QueryResult, MemoryConnection } from '@/types/memory';
 
 export class MemoryManager {
@@ -37,25 +37,31 @@ export class MemoryManager {
         console.log('💳 Using wallet:', client.getWalletAddress());
       }
       
-      // Check if client has create method (real vs mock client)
+      // ONLY proceed if we have the REAL Arkiv client
+      if (!isRealClient) {
+        throw new Error('🚨 CRITICAL: Only real Arkiv client allowed! Mock client detected but transactions required.');
+      }
+      
+      // Check if client has create method
       if (typeof client.create === 'function') {
+        console.log('🚀 Attempting real blockchain transaction...');
         const result = await client.create(this.collectionName, {
           id: memoryWithId.id,
           data: memoryWithId,
           ttl: memory.ttl
         });
         
-        // Only log if it's a real Arkiv transaction (has txHash)
+        // REAL transactions should ALWAYS have txHash
         if (result.txHash) {
-          console.log('⛓️ BLOCKCHAIN: Memory stored on Arkiv', {
-            id: result.id,
+          console.log('⛓️ BLOCKCHAIN SUCCESS: Memory stored on Arkiv', { 
             txHash: result.txHash,
-            agentType: memoryWithId.agentType,
             explorerUrl: `https://explorer.mendoza.hoodi.arkiv.network/tx/${result.txHash}`
           });
+        } else {
+          throw new Error('❌ Real Arkiv transaction succeeded but no txHash returned!');
         }
       } else {
-        console.warn('❌ Arkiv client missing create method - using fallback storage');
+        throw new Error('❌ Client missing create method!');
       }
 
       return memoryWithId;
