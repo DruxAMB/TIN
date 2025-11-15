@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect, useRef, useCallback } from 'react';
-import { Brain, Clock, Zap, Play, Pause, RotateCcw, ArrowLeft, Shuffle, Activity, TrendingUp, BarChart3 } from 'lucide-react';
+import { Brain, Clock, Zap, Play, Pause, RotateCcw, ArrowLeft, Shuffle, Activity, TrendingUp, BarChart3, ChevronDown, ChevronUp } from 'lucide-react';
 import { SherlockAgent } from '@/lib/agents/sherlock-agent';
 import { WatsonAgent } from '@/lib/agents/watson-agent';
 import { MoriartyAgent } from '@/lib/agents/moriarty-agent';
@@ -40,6 +40,9 @@ export default function DemoPage() {
     transactionTimes: [] as number[], // Store last 10 transaction times
     recentBatches: [] as Array<{ timestamp: number, count: number, txHash: string }>
   });
+
+  // Collapsible panel state
+  const [isPerformancePanelCollapsed, setIsPerformancePanelCollapsed] = useState(false);
 
   // Agent status states for emoji animations
   const [agentStates, setAgentStates] = useState({
@@ -535,78 +538,6 @@ export default function DemoPage() {
           </div>
         </div>
 
-        {/* Arkiv Performance Metrics Panel */}
-        <div className="mb-8 bg-gray-50 rounded-lg border border-gray-200 p-6">
-          <div className="flex items-center justify-between mb-4">
-            <div className="flex items-center">
-              <Activity className="w-6 h-6 text-black mr-3" />
-              <h2 className="text-xl font-bold text-black">Arkiv Network Performance</h2>
-            </div>
-            <div className="text-xs text-gray-600 bg-white border border-gray-200 px-2 py-1 rounded">
-              LIVE METRICS
-            </div>
-          </div>
-          
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-            {/* Total Transactions */}
-            <div className="bg-white rounded-lg p-4 border border-gray-200">
-              <div className="flex items-center justify-between mb-2">
-                <BarChart3 className="w-4 h-4 text-gray-600" />
-                <span className="text-2xl font-mono font-bold text-black">
-                  {performanceMetrics.totalTransactions}
-                </span>
-              </div>
-              <p className="text-xs text-gray-500">Total Transactions</p>
-            </div>
-
-            {/* Avg Confirmation Time */}
-            <div className="bg-white rounded-lg p-4 border border-gray-200">
-              <div className="flex items-center justify-between mb-2">
-                <Clock className="w-4 h-4 text-gray-600" />
-                <span className="text-2xl font-mono font-bold text-black">
-                  {performanceMetrics.avgConfirmationTime}ms
-                </span>
-              </div>
-              <p className="text-xs text-gray-500">Avg Confirmation</p>
-            </div>
-
-            {/* Transactions Per Minute */}
-            <div className="bg-white rounded-lg p-4 border border-gray-200">
-              <div className="flex items-center justify-between mb-2">
-                <TrendingUp className="w-4 h-4 text-gray-600" />
-                <span className="text-2xl font-mono font-bold text-black">
-                  {performanceMetrics.transactionsPerMinute}
-                </span>
-              </div>
-              <p className="text-xs text-gray-500">Transactions/Min</p>
-            </div>
-
-            {/* Batch Efficiency */}
-            <div className="bg-white rounded-lg p-4 border border-gray-200">
-              <div className="flex items-center justify-between mb-2">
-                <Zap className="w-4 h-4 text-gray-600" />
-                <span className="text-2xl font-mono font-bold text-black">
-                  {performanceMetrics.batchEfficiency}%
-                </span>
-              </div>
-              <p className="text-xs text-gray-500">Batch Efficiency</p>
-            </div>
-          </div>
-
-          {/* Performance Benefits */}
-          <div className="mt-4 flex flex-wrap gap-2">
-            <span className="text-xs bg-gray-100 text-gray-700 px-2 py-1 rounded-full border border-gray-200">
-              ⚡ High-frequency micro-interactions
-            </span>
-            <span className="text-xs bg-gray-100 text-gray-700 px-2 py-1 rounded-full border border-gray-200">
-              🤝 Real-time AI collaboration  
-            </span>
-            <span className="text-xs bg-gray-100 text-gray-700 px-2 py-1 rounded-full border border-gray-200">
-              🧠 Persistent AI memory on-chain
-            </span>
-          </div>
-        </div>
-
         {/* Mystery Case */}
         <div className="bg-gray-50 rounded-lg shadow-md p-6 mb-8 border border-gray-200">
           <div className="flex items-center justify-between mb-3">
@@ -887,7 +818,7 @@ export default function DemoPage() {
             
             <div 
               ref={memoriesScrollRef}
-              className="max-h-96 overflow-y-auto scroll-smooth bg-white rounded border border-gray-200 p-4 pb-20"
+              className="max-h-96 overflow-y-auto scroll-smooth bg-black rounded border border-gray-200 p-4 pb-20"
               style={{ 
                 scrollbarWidth: 'none',
                 msOverflowStyle: 'none'
@@ -923,7 +854,7 @@ export default function DemoPage() {
             
             <div 
               ref={eventsScrollRef}
-              className="max-h-96 overflow-y-auto scroll-smooth bg-white rounded border border-gray-200 p-4 pb-20"
+              className="max-h-96 overflow-y-auto scroll-smooth bg-black rounded border border-gray-200 p-4 pb-20"
               style={{ 
                 scrollbarWidth: 'none',
                 msOverflowStyle: 'none'
@@ -942,6 +873,95 @@ export default function DemoPage() {
               )}
             </div>
           </div>
+        </div>
+
+        {/* Arkiv Performance Metrics Panel */}
+        <div className="mb-8 bg-gray-50 rounded-lg border border-gray-200 p-6">
+          <div className="flex items-center justify-between mb-4">
+            <div className="flex items-center">
+              <Activity className="w-6 h-6 text-black mr-3" />
+              <h2 className="text-xl font-bold text-black">Arkiv Network Performance</h2>
+            </div>
+            <div className="flex items-center space-x-3">
+              <div className="text-xs text-gray-600 bg-white border border-gray-200 px-2 py-1 rounded">
+                LIVE METRICS
+              </div>
+              <button
+                onClick={() => setIsPerformancePanelCollapsed(!isPerformancePanelCollapsed)}
+                className="flex items-center space-x-1 text-gray-500 hover:text-black transition-colors"
+                title={isPerformancePanelCollapsed ? "Expand metrics" : "Collapse metrics"}
+              >
+                {isPerformancePanelCollapsed ? (
+                  <ChevronDown className="w-4 h-4" />
+                ) : (
+                  <ChevronUp className="w-4 h-4" />
+                )}
+              </button>
+            </div>
+          </div>
+          
+          {!isPerformancePanelCollapsed && (
+            <>
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+            {/* Total Transactions */}
+            <div className="bg-white rounded-lg p-4 border border-gray-200">
+              <div className="flex items-center justify-between mb-2">
+                <BarChart3 className="w-4 h-4 text-gray-600" />
+                <span className="text-2xl font-mono font-bold text-black">
+                  {performanceMetrics.totalTransactions}
+                </span>
+              </div>
+              <p className="text-xs text-gray-500">Total Transactions</p>
+            </div>
+
+            {/* Avg Confirmation Time */}
+            <div className="bg-white rounded-lg p-4 border border-gray-200">
+              <div className="flex items-center justify-between mb-2">
+                <Clock className="w-4 h-4 text-gray-600" />
+                <span className="text-2xl font-mono font-bold text-black">
+                  {performanceMetrics.avgConfirmationTime}ms
+                </span>
+              </div>
+              <p className="text-xs text-gray-500">Avg Confirmation</p>
+            </div>
+
+            {/* Transactions Per Minute */}
+            <div className="bg-white rounded-lg p-4 border border-gray-200">
+              <div className="flex items-center justify-between mb-2">
+                <TrendingUp className="w-4 h-4 text-gray-600" />
+                <span className="text-2xl font-mono font-bold text-black">
+                  {performanceMetrics.transactionsPerMinute}
+                </span>
+              </div>
+              <p className="text-xs text-gray-500">Transactions/Min</p>
+            </div>
+
+            {/* Batch Efficiency */}
+            <div className="bg-white rounded-lg p-4 border border-gray-200">
+              <div className="flex items-center justify-between mb-2">
+                <Zap className="w-4 h-4 text-gray-600" />
+                <span className="text-2xl font-mono font-bold text-black">
+                  {performanceMetrics.batchEfficiency}%
+                </span>
+              </div>
+              <p className="text-xs text-gray-500">Batch Efficiency</p>
+            </div>
+          </div>
+
+          {/* Performance Benefits */}
+          <div className="mt-4 flex flex-wrap gap-2">
+            <span className="text-xs bg-gray-100 text-gray-700 px-2 py-1 rounded-full border border-gray-200">
+              ⚡ High-frequency micro-interactions
+            </span>
+            <span className="text-xs bg-gray-100 text-gray-700 px-2 py-1 rounded-full border border-gray-200">
+              🤝 Real-time AI collaboration  
+            </span>
+            <span className="text-xs bg-gray-100 text-gray-700 px-2 py-1 rounded-full border border-gray-200">
+              🧠 Persistent AI memory on-chain
+            </span>
+          </div>
+          </>
+          )}
         </div>
 
         {/* Current Clue */}
