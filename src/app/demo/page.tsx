@@ -42,7 +42,7 @@ export default function DemoPage() {
   });
 
   // Collapsible panel state
-  const [isPerformancePanelCollapsed, setIsPerformancePanelCollapsed] = useState(false);
+  const [isPerformancePanelCollapsed, setIsPerformancePanelCollapsed] = useState(true);
 
   // Agent status states for emoji animations
   const [agentStates, setAgentStates] = useState({
