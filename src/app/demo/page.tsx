@@ -16,6 +16,7 @@ export default function DemoPage() {
   const [events, setEvents] = useState<MemoryEvent[]>([]);
   const [isRunning, setIsRunning] = useState(false);
   const [currentStep, setCurrentStep] = useState(0);
+  const [demoSpeed, setDemoSpeed] = useState(3000); // Default 3 seconds
   const [agentStats, setAgentStats] = useState({
     sherlock: 0,
     watson: 0,
@@ -285,14 +286,14 @@ export default function DemoPage() {
         console.error('❌ Error in demo step:', error);
         setIsRunning(false);
       }
-    }, 3000); // 3 second delay between steps
+    }, demoSpeed); // Configurable delay between steps
 
     return () => {
       if (intervalRef.current) {
         clearTimeout(intervalRef.current);
       }
     };
-  }, [isRunning, currentStep, currentMystery]);
+  }, [isRunning, currentStep, currentMystery, demoSpeed]);
 
   // Demo controls
   const startDemo = () => {
@@ -345,7 +346,14 @@ export default function DemoPage() {
 
         {/* Mystery Case */}
         <div className="bg-black rounded-lg shadow-md p-6 mb-8 border border-gray-700">
-          <h2 className="text-xl font-bold text-white mb-3">{currentMystery.title}</h2>
+          <div className="flex items-center justify-between mb-3">
+            <h2 className="text-xl font-bold text-white">{currentMystery.title}</h2>
+            {/* Connection Status Indicator */}
+            <div className="flex items-center space-x-2 text-sm">
+              <div className="w-2 h-2 bg-green-500 rounded-full animate-pulse"></div>
+              <span className="text-green-400">Connected</span>
+            </div>
+          </div>
           <p className="text-gray-300 mb-4">{currentMystery.description}</p>
           
           {/* Progress Bar */}
@@ -399,12 +407,27 @@ export default function DemoPage() {
                 <span>Reset</span>
               </button>
             </div>
+            
+            {/* Speed Control */}
+            <div className="flex items-center space-x-2 text-sm text-gray-300">
+              <span>Speed:</span>
+              <select 
+                value={demoSpeed}
+                onChange={(e) => setDemoSpeed(Number(e.target.value))}
+                className="bg-gray-800 border border-gray-600 text-white px-2 py-1 rounded text-sm"
+              >
+                <option value={1000}>Fast (1s)</option>
+                <option value={3000}>Normal (3s)</option>
+                <option value={5000}>Slow (5s)</option>
+              </select>
+            </div>
           </div>
         </div>
 
         {/* Agent Status */}
         <div className="grid grid-cols-3 gap-6 mb-8">
-          <div className={`bg-black border border-gray-700 rounded-lg shadow-md p-4 border-l-4 border-blue-500 hover:shadow-lg transition-all duration-300 ${agentStates.sherlock.isActive ? 'ring-2 ring-blue-400 shadow-lg' : ''}`}>
+          <div className={`bg-black border border-gray-700 rounded-lg shadow-md p-4 border-l-4 border-blue-500 hover:shadow-lg transition-all duration-300 ${agentStates.sherlock.isActive ? 'ring-2 ring-blue-400 shadow-lg' : ''}`}
+               title="Sherlock Holmes - Master of deduction and pattern recognition. Specializes in logical analysis and observation.">
             <div className="flex items-center justify-between mb-2">
               <div className="flex items-center space-x-2">
                 <span className={`text-2xl transition-transform duration-300 ${agentStates.sherlock.isActive ? 'animate-bounce scale-110' : ''}`}>
@@ -412,7 +435,7 @@ export default function DemoPage() {
                 </span>
                 <h3 className="font-bold text-white">Sherlock Holmes</h3>
               </div>
-              <span className="text-3xl font-bold text-white transition-all duration-300 hover:scale-110">{agentStats.sherlock}</span>
+              <span className="text-3xl font-bold text-white transition-all duration-300 hover:scale-110" title="Memory count">{agentStats.sherlock}</span>
             </div>
             <p className={`text-sm transition-colors duration-300 ${agentStates.sherlock.isActive ? 'text-blue-400 font-medium' : 'text-gray-300'}`}>
               {agentStates.sherlock.isActive ? agentStates.sherlock.activity : 'Logical deductions'}
@@ -464,6 +487,25 @@ export default function DemoPage() {
                 className="bg-red-500 h-1 rounded-full transition-all duration-300"
                 style={{ width: `${Math.min(100, (agentStats.moriarty / 10) * 100)}%` }}
               ></div>
+            </div>
+          </div>
+        </div>
+
+        {/* Help Panel */}
+        <div className="bg-gray-900 border border-blue-500 rounded-lg p-4 mb-8">
+          <div className="flex items-center space-x-2 mb-3">
+            <div className="w-3 h-3 bg-blue-500 rounded-full animate-pulse"></div>
+            <h3 className="text-lg font-semibold text-white">How it Works</h3>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm text-gray-300">
+            <div>
+              <span className="text-blue-400 font-medium">1. Analysis:</span> Agents analyze clues independently using their unique perspectives
+            </div>
+            <div>
+              <span className="text-green-400 font-medium">2. Memory:</span> Each insight is stored as a memory in the Arkiv data layer
+            </div>
+            <div>
+              <span className="text-yellow-400 font-medium">3. Reaction:</span> Agents react to each other's memories, building collective intelligence
             </div>
           </div>
         </div>
