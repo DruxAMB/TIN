@@ -95,10 +95,11 @@ async function processBatch(walletClient: any) {
 
     // Resolve all pending requests with success
     currentBatch.forEach((request, index) => {
+      const entityKey = result.entityKeys ? result.entityKeys[index] : `0x${Date.now().toString(16)}${index}`;
       request.resolve({
-        id: request.data.id,
+        id: entityKey, // Use entityKey as the ID for Arkiv compatibility
+        entityKey,
         txHash: result.txHash,
-        entityKey: result.entityKeys ? result.entityKeys[index] : undefined,
         success: true
       });
     });

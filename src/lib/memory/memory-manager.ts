@@ -15,9 +15,11 @@ export class MemoryManager {
         description: memory.content.description.substring(0, 50) + '...'
       });
 
+      // For real Arkiv client, we'll get the ID from the entityKey
+      // For mock client, generate a temporary ID  
       const memoryWithId: AgentMemory = {
         ...memory,
-        id: this.generateId()
+        id: 'temp_' + Date.now() // Temporary ID, will be replaced with entityKey
       };
 
       console.log('🔍 Getting Arkiv client...');
@@ -54,9 +56,13 @@ export class MemoryManager {
         // REAL transactions should ALWAYS have txHash
         if (result.txHash) {
           console.log('⛓️ BLOCKCHAIN SUCCESS: Memory stored on Arkiv', { 
+            entityKey: result.id,
             txHash: result.txHash,
             explorerUrl: `https://explorer.mendoza.hoodi.arkiv.network/tx/${result.txHash}`
           });
+          
+          // Update memory with the real entityKey as ID
+          memoryWithId.id = result.id;
         } else {
           throw new Error('❌ Real Arkiv transaction succeeded but no txHash returned!');
         }
