@@ -10,25 +10,6 @@ import { mysteries, getRandomMystery, getRandomMysteryExcluding } from '@/data/m
 import { SubscriptionManager } from '@/lib/memory/subscription-manager';
 
 export default function DemoPage() {
-  // Debug environment variables
-  console.log('🔧 Environment Debug:', {
-    NEXT_PUBLIC_USE_MOCK_CLIENT: process.env.NEXT_PUBLIC_USE_MOCK_CLIENT,
-    NEXT_PUBLIC_ARKIV_RPC_URL: process.env.NEXT_PUBLIC_ARKIV_RPC_URL,
-    NEXT_PUBLIC_ARKIV_PRIVATE_KEY: process.env.NEXT_PUBLIC_ARKIV_PRIVATE_KEY ? 'SET' : 'MISSING',
-    NODE_ENV: process.env.NODE_ENV
-  });
-
-  // Force test Arkiv client initialization
-  console.log('🧪 Testing Arkiv client initialization...');
-  import('@/lib/arkiv/client').then(async ({ getArkivClient }) => {
-    try {
-      const client = await getArkivClient();
-      console.log('✅ Arkiv client loaded:', typeof client);
-    } catch (error) {
-      console.error('❌ Arkiv client failed:', error);
-    }
-  });
-
   // Core state
   const [currentMystery, setCurrentMystery] = useState(getRandomMystery());
   const [memories, setMemories] = useState<AgentMemory[]>([]);
@@ -279,15 +260,11 @@ export default function DemoPage() {
         updateAgentState('watson', '🧪', 'Analyzing clue', 3000);
         updateAgentState('moriarty', '🧠', 'Analyzing clue', 3000);
 
-        console.log('🎯 Demo: Starting agent analysis for clue:', clue.content);
-      
       await Promise.all([
         agents.current.sherlock.analyzeClue(clue, currentMystery.id),
         agents.current.watson.analyzeClue(clue, currentMystery.id),
         agents.current.moriarty.analyzeClue(clue, currentMystery.id)
       ]);
-      
-      console.log('✅ Demo: All agents completed analysis');
 
         setCurrentStep(prev => {
           const nextStep = prev + 1;

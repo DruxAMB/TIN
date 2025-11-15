@@ -9,58 +9,28 @@ export class MemoryManager {
    */
   async createMemory(memory: Omit<AgentMemory, 'id'>): Promise<AgentMemory> {
     try {
-      console.log('🧠 MemoryManager.createMemory() called:', {
-        agentType: memory.agentType,
-        type: memory.content.type,
-        description: memory.content.description.substring(0, 50) + '...'
-      });
-
-      // For real Arkiv client, we'll get the ID from the entityKey
-      // For mock client, generate a temporary ID  
       const memoryWithId: AgentMemory = {
         ...memory,
         id: 'temp_' + Date.now() // Temporary ID, will be replaced with entityKey
       };
 
-      console.log('🔍 Getting Arkiv client...');
-      console.log('⏰ Timestamp:', Date.now(), 'Thread:', Math.random().toString(36).substr(2, 5));
-      
-      // Store in Arkiv with TTL
       const client = await getArkivClient();
-      console.log('📬 MemoryManager received client at:', Date.now());
       
-      console.log('📋 Client received, type:', typeof client, 'hasCreate:', typeof client.create);
-      
-      // Check if this is the real Arkiv client by looking for getWalletAddress method
+      // Check if this is the real Arkiv client
       const isRealClient = typeof client.getWalletAddress === 'function';
-      console.log('🔍 Client type detected:', isRealClient ? 'REAL ARKIV CLIENT' : 'MOCK CLIENT');
       
-      if (isRealClient) {
-        console.log('💳 Using wallet:', client.getWalletAddress());
-      }
-      
-      // ONLY proceed if we have the REAL Arkiv client
       if (!isRealClient) {
         throw new Error('🚨 CRITICAL: Only real Arkiv client allowed! Mock client detected but transactions required.');
       }
       
-      // Check if client has create method
       if (typeof client.create === 'function') {
-        console.log('🚀 Attempting real blockchain transaction...');
         const result = await client.create(this.collectionName, {
           id: memoryWithId.id,
           data: memoryWithId,
           ttl: memory.ttl
         });
         
-        // REAL transactions should ALWAYS have txHash
         if (result.txHash) {
-          console.log('⛓️ BLOCKCHAIN SUCCESS: Memory stored on Arkiv', { 
-            entityKey: result.id,
-            txHash: result.txHash,
-            explorerUrl: `https://explorer.mendoza.hoodi.arkiv.network/tx/${result.txHash}`
-          });
-          
           // Update memory with the real entityKey as ID
           memoryWithId.id = result.id;
         } else {

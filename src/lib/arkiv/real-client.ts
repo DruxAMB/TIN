@@ -61,8 +61,6 @@ const BATCH_DELAY_MS = 2000; // 2 seconds
 async function processBatch(walletClient: any) {
   if (batchQueue.length === 0) return;
   
-  console.log(`🔄 Processing batch of ${batchQueue.length} memory creations...`);
-  
   const currentBatch = [...batchQueue];
   batchQueue.length = 0; // Clear queue
   
@@ -88,10 +86,6 @@ async function processBatch(walletClient: any) {
 
     // Send batch transaction
     const result = await walletClient.mutateEntities({ creates });
-    console.log(`✅ BATCH SUCCESS: Created ${creates.length} memories in single transaction`, {
-      txHash: result.txHash,
-      explorerUrl: `https://explorer.mendoza.hoodi.arkiv.network/tx/${result.txHash}`
-    });
 
     // Resolve all pending requests with success
     currentBatch.forEach((request, index) => {
@@ -143,12 +137,6 @@ export function createRealArkivClient() {
     // CRUD Operations using Arkiv entities with batching
     async create(collection: string, data: any, options: { ttl?: number } = {}) {
       return new Promise((resolve, reject) => {
-        console.log('� BATCHING: Adding memory creation to batch queue...', {
-          collection,
-          dataType: data.data?.agentType || 'unknown',
-          queueLength: batchQueue.length
-        });
-
         // Add to batch queue
         batchQueue.push({
           collection,
@@ -164,8 +152,6 @@ export function createRealArkivClient() {
             batchTimeout = null;
             await processBatch(walletClient);
           }, BATCH_DELAY_MS);
-          
-          console.log(`⏰ BATCHING: Timer started, will process batch in ${BATCH_DELAY_MS}ms`);
         }
       });
     },

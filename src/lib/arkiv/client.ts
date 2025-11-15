@@ -12,14 +12,6 @@ export const getArkivClient = async () => {
   const envValue = process.env.NEXT_PUBLIC_USE_MOCK_CLIENT;
   const useMock = envValue !== 'false';
   
-  console.log('🔍 Arkiv Client Selection:', {
-    envValue,
-    useMock,
-    willUse: useMock ? 'MOCK' : 'REAL ARKIV',
-    callTime: Date.now(),
-    callId: Math.random().toString(36).substr(2, 5)
-  });
-  
   if (useMock) {
     // Use mock client for development/demo
     console.log('📦 Loading MOCK Arkiv client...');
@@ -28,18 +20,8 @@ export const getArkivClient = async () => {
   } else {
     // Use real Arkiv client for production
     try {
-      console.log('⛓️ Loading REAL Arkiv client...');
       const realClientModule = await import('./real-client');
-      console.log('📦 Real client module imported:', typeof realClientModule.getRealArkivClient);
-      
       const client = await realClientModule.getRealArkivClient();
-      console.log('✅ Real Arkiv client loaded successfully');
-      console.log('🔍 Real client methods:', {
-        hasCreate: typeof client.create,
-        hasWallet: typeof client.getWalletAddress,
-        hasHealth: typeof client.healthCheck
-      });
-      
       return client;
     } catch (error) {
       console.error('❌ CRITICAL: Real Arkiv client failed to load!');
