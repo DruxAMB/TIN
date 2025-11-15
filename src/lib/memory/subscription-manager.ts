@@ -190,9 +190,8 @@ export class SubscriptionManager {
           console.error('Error in subscription callback:', error);
         }
       });
-    } else {
-      console.warn(`⚠️ No callbacks registered for channel: ${channel}`);
     }
+    // Note: It's normal for some channels to have no subscribers
   }
 
   /**
