@@ -1,17 +1,17 @@
 'use client';
 
 import { useState, useEffect, useRef, useCallback } from 'react';
-import { Brain, Clock, Zap, Play, Pause, RotateCcw, ArrowLeft } from 'lucide-react';
+import { Brain, Clock, Zap, Play, Pause, RotateCcw, ArrowLeft, Shuffle } from 'lucide-react';
 import { SherlockAgent } from '@/lib/agents/sherlock-agent';
 import { WatsonAgent } from '@/lib/agents/watson-agent';
 import { MoriartyAgent } from '@/lib/agents/moriarty-agent';
 import { AgentMemory, MemoryEvent } from '@/types/memory';
-import { getRandomMystery } from '@/data/mysteries';
-import { subscriptionManager } from '@/lib/memory/subscription-manager';
+import { mysteries, getRandomMystery, getRandomMysteryExcluding } from '@/data/mysteries';
+import { SubscriptionManager } from '@/lib/memory/subscription-manager';
 
 export default function DemoPage() {
   // Core state
-  const [currentMystery] = useState(getRandomMystery());
+  const [currentMystery, setCurrentMystery] = useState(getRandomMystery());
   const [memories, setMemories] = useState<AgentMemory[]>([]);
   const [events, setEvents] = useState<MemoryEvent[]>([]);
   const [isRunning, setIsRunning] = useState(false);
@@ -36,6 +36,9 @@ export default function DemoPage() {
     watson: new WatsonAgent(),
     moriarty: new MoriartyAgent()
   });
+
+  // Subscription manager
+  const subscriptionManager = SubscriptionManager.getInstance();
 
   // Demo control
   const intervalRef = useRef<NodeJS.Timeout | null>(null);
@@ -410,6 +413,26 @@ export default function DemoPage() {
     reactionTimeouts.current.clear();
   };
 
+  const generateNewCase = () => {
+    // Stop current demo
+    setIsRunning(false);
+    
+    // Clear all pending reactions
+    pendingReactions.current.forEach(timeout => clearTimeout(timeout));
+    pendingReactions.current.clear();
+    reactionTimeouts.current.clear();
+    
+    // Get a new random mystery excluding the current one
+    const newMystery = getRandomMysteryExcluding(currentMystery.id);
+    setCurrentMystery(newMystery);
+    
+    // Reset all state
+    setCurrentStep(0);
+    setMemories([]);
+    setEvents([]);
+    setAgentStats({ sherlock: 0, watson: 0, moriarty: 0 });
+  };
+
   return (
     <div className="min-h-screen bg-black py-8">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -496,6 +519,15 @@ export default function DemoPage() {
               >
                 <RotateCcw className="w-4 h-4" />
                 <span>Reset</span>
+              </button>
+
+              <button
+                onClick={generateNewCase}
+                className="flex items-center space-x-2 bg-purple-600 text-white px-4 py-2 rounded hover:bg-purple-700"
+                title="Generate a new mystery case"
+              >
+                <Shuffle className="w-4 h-4" />
+                <span>New Case</span>
               </button>
             </div>
             
