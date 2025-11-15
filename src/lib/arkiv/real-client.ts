@@ -2,6 +2,10 @@ import * as arkiv from '@arkiv-network/sdk';
 import { privateKeyToAccount } from 'viem/accounts';
 import { http } from 'viem';
 
+// Create payload helpers following docs pattern
+const stringToPayload = (str: string) => new TextEncoder().encode(str);
+const payloadToString = (payload: Uint8Array) => new TextDecoder().decode(payload);
+
 // Environment configuration
 const PRIVATE_KEY = process.env.NEXT_PUBLIC_ARKIV_PRIVATE_KEY || '0x0988d9711a5b5501f2a53197339de5e582a932dc0e8708569da0803749aadb8a';
 const RPC_URL = process.env.NEXT_PUBLIC_ARKIV_RPC_URL || 'https://mendoza.hoodi.arkiv.network/rpc';
@@ -42,16 +46,26 @@ const dec = new TextDecoder();
 
 // Create real Arkiv client with wallet and public clients
 export function createRealArkivClient() {
+  // Try to use arkiv.mendoza first (as per docs), fallback to custom chain
+  let chain;
+  try {
+    chain = (arkiv as any).mendoza;
+    console.log('✅ Using arkiv.mendoza chain from SDK');
+  } catch (e) {
+    chain = mendozaChain;
+    console.log('⚠️ Using custom mendozaChain (arkiv.mendoza not available)');
+  }
+
   // Set up wallet client for write operations
   const walletClient = arkiv.createWalletClient({
-    chain: mendozaChain,
+    chain: chain,
     transport: arkiv.http(RPC_URL),
     account: privateKeyToAccount(PRIVATE_KEY as `0x${string}`),
   });
 
   // Set up public client for read operations  
   const publicClient = arkiv.createPublicClient({
-    chain: mendozaChain,
+    chain: chain,
     transport: http(RPC_URL),
   });
 
@@ -66,7 +80,9 @@ export function createRealArkivClient() {
           walletAddress: walletClient.account.address
         });
 
-        const payload = enc.encode(JSON.stringify(data));
+        // Use JSON string payload (following docs pattern but with JSON data)
+        const jsonString = JSON.stringify(data);
+        const payload = stringToPayload(jsonString);
         
         console.log('📦 REAL ARKIV: Payload prepared, calling createEntity...');
         console.log('💳 Wallet address:', walletClient.account.address);
@@ -74,10 +90,10 @@ export function createRealArkivClient() {
         
         const { entityKey, txHash } = await walletClient.createEntity({
           payload,
-          contentType: 'application/json' as any, // Type assertion to bypass MimeType constraint
+          contentType: 'application/json',
           attributes: [
             { key: 'collection', value: collection },
-            { key: 'type', value: data.type || 'data' },
+            { key: 'type', value: data.data?.agentType || 'data' },
             { key: 'created', value: Date.now().toString() },
             ...(data.data?.agentType ? [{ key: 'agentType', value: data.data.agentType }] : []),
             ...(data.data?.mysteryId ? [{ key: 'mysteryId', value: data.data.mysteryId }] : []),
@@ -108,8 +124,12 @@ export function createRealArkivClient() {
           return null;
         }
 
-        // Decode payload back to object
-        const data = JSON.parse(dec.decode(entity.payload));
+        // Decode payload back to object (following docs pattern)
+        if (!entity.payload) {
+          throw new Error('Entity payload is missing');
+        }
+        const jsonString = payloadToString(entity.payload);
+        const data = JSON.parse(jsonString);
         
         return {
           id,
