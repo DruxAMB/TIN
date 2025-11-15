@@ -484,6 +484,69 @@ export default function DemoPage() {
           </div>
         </div>
 
+        {/* Analysis Results - Show when complete */}
+        {currentStep >= currentMystery.clues.length && (
+          <div className="bg-gray-900 border border-green-500 rounded-lg p-6 mb-8">
+            <div className="flex items-center space-x-2 mb-4">
+              <div className="w-3 h-3 bg-green-500 rounded-full"></div>
+              <h3 className="text-xl font-semibold text-white">Analysis Results</h3>
+            </div>
+            
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+              {/* Sherlock's Conclusions */}
+              <div className="bg-black border border-blue-500 rounded-lg p-4">
+                <div className="flex items-center space-x-2 mb-3">
+                  <span className="text-2xl">🔍</span>
+                  <h4 className="text-lg font-medium text-blue-400">Sherlock's Deductions</h4>
+                </div>
+                <div className="space-y-2 text-sm text-gray-300">
+                  <p>• Identified poison type from chemical analysis</p>
+                  <p>• Established timeline of events</p>
+                  <p>• Connected evidence patterns</p>
+                  <p className="text-blue-400 font-medium">{agentStats.sherlock} logical deductions made</p>
+                </div>
+              </div>
+
+              {/* Watson's Findings */}
+              <div className="bg-black border border-green-500 rounded-lg p-4">
+                <div className="flex items-center space-x-2 mb-3">
+                  <span className="text-2xl">🩺</span>
+                  <h4 className="text-lg font-medium text-green-400">Watson's Analysis</h4>
+                </div>
+                <div className="space-y-2 text-sm text-gray-300">
+                  <p>• Medical cause of death confirmed</p>
+                  <p>• Toxicology evidence gathered</p>
+                  <p>• Physical symptoms analyzed</p>
+                  <p className="text-green-400 font-medium">{agentStats.watson} medical insights recorded</p>
+                </div>
+              </div>
+
+              {/* Moriarty's Theories */}
+              <div className="bg-black border border-red-500 rounded-lg p-4">
+                <div className="flex items-center space-x-2 mb-3">
+                  <span className="text-2xl">🧠</span>
+                  <h4 className="text-lg font-medium text-red-400">Moriarty's Theories</h4>
+                </div>
+                <div className="space-y-2 text-sm text-gray-300">
+                  <p>• Alternative suspect motives explored</p>
+                  <p>• Counter-evidence examined</p>
+                  <p>• Strategic blind spots identified</p>
+                  <p className="text-red-400 font-medium">{agentStats.moriarty} counter-theories proposed</p>
+                </div>
+              </div>
+            </div>
+
+            <div className="mt-6 bg-green-900 border border-green-600 rounded-lg p-4">
+              <h4 className="text-lg font-medium text-green-400 mb-2">🎯 Collective Intelligence Achieved</h4>
+              <p className="text-gray-300 text-sm">
+                Through {memories.length} shared memories and {events.length} collaborative interactions, 
+                the agents have built a comprehensive understanding of <strong>"{currentMystery.title}"</strong>. 
+                Each agent contributed unique perspectives that, combined, reveal the full picture.
+              </p>
+            </div>
+          </div>
+        )}
+
         {/* Help Panel */}
         <div className="bg-gray-900 border border-blue-500 rounded-lg p-4 mb-8">
           <div className="flex items-center space-x-2 mb-3">
