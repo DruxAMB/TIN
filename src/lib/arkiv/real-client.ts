@@ -44,6 +44,75 @@ let subscriptionCounter = 0;
 const enc = new TextEncoder();
 const dec = new TextDecoder();
 
+// Batching system for efficient transactions
+interface BatchRequest {
+  collection: string;
+  data: any;
+  options: { ttl?: number };
+  resolve: (result: any) => void;
+  reject: (error: any) => void;
+}
+
+const batchQueue: BatchRequest[] = [];
+let batchTimeout: NodeJS.Timeout | null = null;
+const BATCH_DELAY_MS = 2000; // 2 seconds
+
+// Process batch queue using mutateEntities
+async function processBatch(walletClient: any) {
+  if (batchQueue.length === 0) return;
+  
+  console.log(`🔄 Processing batch of ${batchQueue.length} memory creations...`);
+  
+  const currentBatch = [...batchQueue];
+  batchQueue.length = 0; // Clear queue
+  
+  try {
+    // Create batch request following docs pattern
+    const creates = currentBatch.map((request) => {
+      const jsonString = JSON.stringify(request.data);
+      const payload = stringToPayload(jsonString);
+      
+      return {
+        payload,
+        contentType: 'application/json',
+        attributes: [
+          { key: 'collection', value: request.collection },
+          { key: 'type', value: request.data.data?.agentType || 'data' },
+          { key: 'created', value: Date.now().toString() },
+          ...(request.data.data?.agentType ? [{ key: 'agentType', value: request.data.data.agentType }] : []),
+          ...(request.data.data?.mysteryId ? [{ key: 'mysteryId', value: request.data.data.mysteryId }] : []),
+        ],
+        expiresIn: request.options.ttl || 3600
+      };
+    });
+
+    // Send batch transaction
+    const result = await walletClient.mutateEntities({ creates });
+    console.log(`✅ BATCH SUCCESS: Created ${creates.length} memories in single transaction`, {
+      txHash: result.txHash,
+      explorerUrl: `https://explorer.mendoza.hoodi.arkiv.network/tx/${result.txHash}`
+    });
+
+    // Resolve all pending requests with success
+    currentBatch.forEach((request, index) => {
+      request.resolve({
+        id: request.data.id,
+        txHash: result.txHash,
+        entityKey: result.entityKeys ? result.entityKeys[index] : undefined,
+        success: true
+      });
+    });
+
+  } catch (error) {
+    console.error('❌ BATCH ERROR:', error);
+    
+    // Reject all pending requests
+    currentBatch.forEach(request => {
+      request.reject(error);
+    });
+  }
+}
+
 // Create real Arkiv client with wallet and public clients
 export function createRealArkivClient() {
   // Try to use arkiv.mendoza first (as per docs), fallback to custom chain
@@ -70,49 +139,34 @@ export function createRealArkivClient() {
   });
 
   return {
-    // CRUD Operations using Arkiv entities
+    // CRUD Operations using Arkiv entities with batching
     async create(collection: string, data: any, options: { ttl?: number } = {}) {
-      try {
-        console.log('🚀 REAL ARKIV: Creating entity on blockchain...', {
+      return new Promise((resolve, reject) => {
+        console.log('� BATCHING: Adding memory creation to batch queue...', {
           collection,
           dataType: data.data?.agentType || 'unknown',
-          ttl: options.ttl || 3600,
-          walletAddress: walletClient.account.address
+          queueLength: batchQueue.length
         });
 
-        // Use JSON string payload (following docs pattern but with JSON data)
-        const jsonString = JSON.stringify(data);
-        const payload = stringToPayload(jsonString);
-        
-        console.log('📦 REAL ARKIV: Payload prepared, calling createEntity...');
-        console.log('💳 Wallet address:', walletClient.account.address);
-        console.log('🔗 RPC URL:', RPC_URL);
-        
-        const { entityKey, txHash } = await walletClient.createEntity({
-          payload,
-          contentType: 'application/json',
-          attributes: [
-            { key: 'collection', value: collection },
-            { key: 'type', value: data.data?.agentType || 'data' },
-            { key: 'created', value: Date.now().toString() },
-            ...(data.data?.agentType ? [{ key: 'agentType', value: data.data.agentType }] : []),
-            ...(data.data?.mysteryId ? [{ key: 'mysteryId', value: data.data.mysteryId }] : []),
-          ],
-          expiresIn: options.ttl || 3600, // 1 hour default TTL
+        // Add to batch queue
+        batchQueue.push({
+          collection,
+          data,
+          options,
+          resolve,
+          reject
         });
 
-        console.log('✅ REAL ARKIV: Entity created successfully!', {
-          entityKey,
-          txHash,
-          explorerUrl: `https://explorer.mendoza.hoodi.arkiv.network/tx/${txHash}`
-        });
-
-        // Return the entity key as ID for consistency with mock client
-        return { id: entityKey, success: true, txHash };
-      } catch (error) {
-        console.error('❌ REAL ARKIV: Create error:', error);
-        throw error;
-      }
+        // Start batch timer if not already running
+        if (!batchTimeout) {
+          batchTimeout = setTimeout(async () => {
+            batchTimeout = null;
+            await processBatch(walletClient);
+          }, BATCH_DELAY_MS);
+          
+          console.log(`⏰ BATCHING: Timer started, will process batch in ${BATCH_DELAY_MS}ms`);
+        }
+      });
     },
 
     async read(collection: string, id: string) {
@@ -161,7 +215,7 @@ export function createRealArkivClient() {
         // Create new entity with updated data
         const result = await this.create(collection, updatedData, options);
         
-        return { id: result.id, success: true, txHash: result.txHash };
+        return { id: (result as any).id, success: true, txHash: (result as any).txHash };
       } catch (error) {
         console.error('❌ Arkiv update error:', error);
         throw error;
