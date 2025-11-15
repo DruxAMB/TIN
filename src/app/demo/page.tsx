@@ -133,13 +133,7 @@ export default function DemoPage() {
     // Update total event count
     setTotalCounts(prev => ({ ...prev, events: prev.events + 1 }));
 
-    // For now, simulate performance tracking based on memory creation events
-    if (event.type === 'created') {
-      // Simulate batch transaction metrics (will be real when we integrate with Arkiv client)
-      const simulatedBatchSize = Math.floor(Math.random() * 5) + 1; // 1-5 memories per batch
-      const simulatedTxHash = `0x${Math.random().toString(16).substr(2, 8)}`;
-      trackTransactionPerformance(simulatedBatchSize, simulatedTxHash, Date.now() - Math.random() * 3000);
-    }
+    // Real Arkiv performance tracking is now handled via custom events
 
     // Update events list (append at bottom like terminal)
     setEvents(prev => {
@@ -262,6 +256,20 @@ export default function DemoPage() {
       }
     }
   }, [isRunning]);
+
+  // Listen for real Arkiv performance events
+  useEffect(() => {
+    const handleArkivPerformance = (event: CustomEvent) => {
+      const { batchSize, txHash, confirmationTime } = event.detail;
+      trackTransactionPerformance(batchSize, txHash, Date.now() - confirmationTime);
+    };
+
+    window.addEventListener('arkiv-performance', handleArkivPerformance as EventListener);
+    
+    return () => {
+      window.removeEventListener('arkiv-performance', handleArkivPerformance as EventListener);
+    };
+  }, [trackTransactionPerformance]);
 
   // Set up subscriptions once
   useEffect(() => {

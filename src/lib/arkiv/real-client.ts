@@ -61,6 +61,7 @@ const BATCH_DELAY_MS = 2000; // 2 seconds
 async function processBatch(walletClient: any) {
   if (batchQueue.length === 0) return;
   
+  const batchStartTime = Date.now(); // Track batch start time for performance
   const currentBatch = [...batchQueue];
   batchQueue.length = 0; // Clear queue
   
@@ -86,6 +87,20 @@ async function processBatch(walletClient: any) {
 
     // Send batch transaction
     const result = await walletClient.mutateEntities({ creates });
+    const batchEndTime = Date.now();
+    const confirmationTime = batchEndTime - batchStartTime;
+
+    // Emit performance event for UI tracking
+    if (typeof window !== 'undefined' && window.dispatchEvent) {
+      window.dispatchEvent(new CustomEvent('arkiv-performance', {
+        detail: {
+          batchSize: currentBatch.length,
+          txHash: result.txHash,
+          confirmationTime,
+          timestamp: batchEndTime
+        }
+      }));
+    }
 
     // Resolve all pending requests with success
     currentBatch.forEach((request, index) => {
@@ -94,6 +109,7 @@ async function processBatch(walletClient: any) {
         id: entityKey, // Use entityKey as the ID for Arkiv compatibility
         entityKey,
         txHash: result.txHash,
+        confirmationTime, // Include real performance data
         success: true
       });
     });
