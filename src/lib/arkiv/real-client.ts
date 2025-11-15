@@ -33,7 +33,16 @@ export function createRealArkivClient() {
     // CRUD Operations using Arkiv entities
     async create(collection: string, data: any, options: { ttl?: number } = {}) {
       try {
+        console.log('🚀 REAL ARKIV: Creating entity on blockchain...', {
+          collection,
+          dataType: data.data?.agentType || 'unknown',
+          ttl: options.ttl || 3600,
+          walletAddress: walletClient.account.address
+        });
+
         const payload = enc.encode(JSON.stringify(data));
+        
+        console.log('📦 REAL ARKIV: Payload prepared, calling createEntity...');
         
         const { entityKey, txHash } = await walletClient.createEntity({
           payload,
@@ -48,10 +57,16 @@ export function createRealArkivClient() {
           expiresIn: options.ttl || 3600, // 1 hour default TTL
         });
 
+        console.log('✅ REAL ARKIV: Entity created successfully!', {
+          entityKey,
+          txHash,
+          explorerUrl: `https://explorer.mendoza.hoodi.arkiv.network/tx/${txHash}`
+        });
+
         // Return the entity key as ID for consistency with mock client
         return { id: entityKey, success: true, txHash };
       } catch (error) {
-        console.error('❌ Arkiv create error:', error);
+        console.error('❌ REAL ARKIV: Create error:', error);
         throw error;
       }
     },

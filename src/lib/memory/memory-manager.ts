@@ -14,25 +14,40 @@ export class MemoryManager {
         id: this.generateId()
       };
 
+      console.log('💾 Creating memory in Arkiv:', {
+        id: memoryWithId.id,
+        agentType: memoryWithId.agentType,
+        type: memoryWithId.content.type,
+        description: memoryWithId.content.description
+      });
+
       // Store in Arkiv with TTL
       const client = await getArkivClient();
       
+      console.log('🔗 Client methods available:', {
+        hasCreate: typeof client.create === 'function',
+        hasQuery: typeof client.query === 'function',
+        clientType: client.constructor?.name || 'Unknown'
+      });
+      
       // Check if client has create method (real vs mock client)
       if (typeof client.create === 'function') {
-        await client.create(this.collectionName, {
+        console.log('⚡ Calling client.create() with data...');
+        const result = await client.create(this.collectionName, {
           id: memoryWithId.id,
           data: memoryWithId,
           ttl: memory.ttl
         });
+        console.log('✅ Memory created successfully:', result);
       } else {
-        console.warn('Arkiv client missing create method - using fallback storage');
+        console.warn('❌ Arkiv client missing create method - using fallback storage');
         // For demo purposes, we'll just store in memory
         // In production, this would be handled by the mock client
       }
 
       return memoryWithId;
     } catch (error) {
-      console.error('Failed to create memory:', error);
+      console.error('❌ Failed to create memory:', error);
       throw error;
     }
   }

@@ -9,17 +9,28 @@ let clientInstance: any = null;
 
 export const getArkivClient = async () => {
   // Check environment variable to allow runtime switching
-  const useMock = process.env.NEXT_PUBLIC_USE_MOCK_CLIENT !== 'false'; // Default to mock for now
+  const envValue = process.env.NEXT_PUBLIC_USE_MOCK_CLIENT;
+  const useMock = envValue !== 'false';
+  
+  console.log('🔍 Arkiv Client Selection:', {
+    envValue,
+    useMock,
+    willUse: useMock ? 'MOCK' : 'REAL ARKIV'
+  });
   
   if (useMock) {
     // Use mock client for development/demo
+    console.log('📦 Loading MOCK Arkiv client...');
     const { getArkivClient: getMockClient } = await import('./test-integration');
     return await getMockClient();
   } else {
     // Use real Arkiv client for production
     try {
+      console.log('⛓️ Loading REAL Arkiv client...');
       const { getRealArkivClient } = await import('./real-client');
-      return await getRealArkivClient();
+      const client = await getRealArkivClient();
+      console.log('✅ Real Arkiv client loaded successfully');
+      return client;
     } catch (error) {
       console.error('❌ Failed to initialize real Arkiv client, falling back to mock:', error);
       // Fallback to mock client if real client fails

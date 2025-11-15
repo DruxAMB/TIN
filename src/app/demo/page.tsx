@@ -10,6 +10,13 @@ import { mysteries, getRandomMystery, getRandomMysteryExcluding } from '@/data/m
 import { SubscriptionManager } from '@/lib/memory/subscription-manager';
 
 export default function DemoPage() {
+  // Debug environment variables
+  console.log('🔧 Environment Debug:', {
+    NEXT_PUBLIC_USE_MOCK_CLIENT: process.env.NEXT_PUBLIC_USE_MOCK_CLIENT,
+    NEXT_PUBLIC_ARKIV_RPC_URL: process.env.NEXT_PUBLIC_ARKIV_RPC_URL,
+    NODE_ENV: process.env.NODE_ENV
+  });
+
   // Core state
   const [currentMystery, setCurrentMystery] = useState(getRandomMystery());
   const [memories, setMemories] = useState<AgentMemory[]>([]);
