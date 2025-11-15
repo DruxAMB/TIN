@@ -279,12 +279,15 @@ export default function DemoPage() {
         updateAgentState('watson', '🧪', 'Analyzing clue', 3000);
         updateAgentState('moriarty', '🧠', 'Analyzing clue', 3000);
 
-        // Each agent analyzes the clue
-        await Promise.all([
-          agents.current.sherlock.analyzeClue(clue, currentMystery.id),
-          agents.current.watson.analyzeClue(clue, currentMystery.id),
-          agents.current.moriarty.analyzeClue(clue, currentMystery.id)
-        ]);
+        console.log('🎯 Demo: Starting agent analysis for clue:', clue.content);
+      
+      await Promise.all([
+        agents.current.sherlock.analyzeClue(clue, currentMystery.id),
+        agents.current.watson.analyzeClue(clue, currentMystery.id),
+        agents.current.moriarty.analyzeClue(clue, currentMystery.id)
+      ]);
+      
+      console.log('✅ Demo: All agents completed analysis');
 
         setCurrentStep(prev => {
           const nextStep = prev + 1;

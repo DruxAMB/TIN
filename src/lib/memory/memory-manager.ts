@@ -9,13 +9,22 @@ export class MemoryManager {
    */
   async createMemory(memory: Omit<AgentMemory, 'id'>): Promise<AgentMemory> {
     try {
+      console.log('🧠 MemoryManager.createMemory() called:', {
+        agentType: memory.agentType,
+        type: memory.content.type,
+        description: memory.content.description.substring(0, 50) + '...'
+      });
+
       const memoryWithId: AgentMemory = {
         ...memory,
         id: this.generateId()
       };
 
+      console.log('🔍 Getting Arkiv client...');
       // Store in Arkiv with TTL
       const client = await getArkivClient();
+      
+      console.log('📋 Client received, type:', typeof client, 'hasCreate:', typeof client.create);
       
       // Check if client has create method (real vs mock client)
       if (typeof client.create === 'function') {
