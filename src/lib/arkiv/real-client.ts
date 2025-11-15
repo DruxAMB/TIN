@@ -69,6 +69,8 @@ export function createRealArkivClient() {
         const payload = enc.encode(JSON.stringify(data));
         
         console.log('📦 REAL ARKIV: Payload prepared, calling createEntity...');
+        console.log('💳 Wallet address:', walletClient.account.address);
+        console.log('🔗 RPC URL:', RPC_URL);
         
         const { entityKey, txHash } = await walletClient.createEntity({
           payload,
@@ -99,8 +101,8 @@ export function createRealArkivClient() {
 
     async read(collection: string, id: string) {
       try {
-        // In real Arkiv, the id is the entityKey
-        const entity = await publicClient.getEntity(id);
+        // In real Arkiv, the id is the entityKey (should be hex format)
+        const entity = await publicClient.getEntity(id as `0x${string}`);
         
         if (!entity) {
           return null;
@@ -287,10 +289,16 @@ export async function getRealArkivClient() {
     console.log('🚀 Initializing real Arkiv client...');
     arkivClient = createRealArkivClient();
     
-    // Perform health check
+    // Perform detailed health check
+    console.log('🔍 Checking wallet and network...');
+    const walletAddress = arkivClient.getWalletAddress();
+    console.log('👛 Wallet address:', walletAddress);
+    
     const isHealthy = await arkivClient.healthCheck();
     if (!isHealthy) {
       console.warn('⚠️ Arkiv client may not be properly connected');
+    } else {
+      console.log('✅ Network connection verified');
     }
   }
   
