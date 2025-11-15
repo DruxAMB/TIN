@@ -142,7 +142,6 @@ export abstract class DetectiveAgent {
    */
   private async handleAgentSpecificEvent(event: any): Promise<void> {
     // Handle events directed specifically at this agent
-    console.log(`${this.profile.name} received direct event:`, event);
   }
 
   /**

@@ -14,8 +14,6 @@ export class SubscriptionManager {
    */
   async subscribe(channel: SubscriptionChannel, callback: EventCallback): Promise<string> {
     try {
-      console.log(`📝 Registering callback for channel: ${channel}`);
-      
       // Add callback to our local registry
       if (!this.subscriptions.has(channel)) {
         this.subscriptions.set(channel, []);
@@ -25,7 +23,6 @@ export class SubscriptionManager {
       
       // Check if this exact callback is already registered (prevent duplicates)
       if (callbacks.includes(callback)) {
-        console.log(`⚠️ Callback already registered for ${channel}, skipping duplicate`);
         // Return existing subscription ID if found
         for (const [id, sub] of this.subscriptionIds.entries()) {
           if (sub.channel === channel && sub.callback === callback) {
@@ -35,7 +32,6 @@ export class SubscriptionManager {
       }
       
       callbacks.push(callback);
-      console.log(`✅ Callback registered. Total callbacks for ${channel}: ${callbacks.length}`);
 
       // Set up Arkiv subscription if this is the first subscriber for this channel
       if (!this.arkivSubscriptions.has(channel)) {
@@ -185,7 +181,6 @@ export class SubscriptionManager {
    */
   private handleArkivEvent(channel: SubscriptionChannel, data: any): void {
     const callbacks = this.subscriptions.get(channel);
-    console.log(`📡 Event received on ${channel}:`, data, `Callbacks: ${callbacks?.length || 0}`);
     
     if (callbacks) {
       callbacks.forEach(callback => {
@@ -225,7 +220,6 @@ export class SubscriptionManager {
       const index = callbacks.indexOf(callback);
       if (index > -1) {
         callbacks.splice(index, 1);
-        console.log(`🗑️ Removed callback for ${channel}. Remaining: ${callbacks.length}`);
         
         // If no more callbacks for this channel, clean up Arkiv subscription
         if (callbacks.length === 0) {
@@ -239,7 +233,6 @@ export class SubscriptionManager {
                 await client.unsubscribe(arkivSub);
               }
               this.arkivSubscriptions.delete(channel);
-              console.log(`🧹 Cleaned up Arkiv subscription for ${channel}`);
             } catch (error) {
               console.error('Failed to cleanup Arkiv subscription:', channel, error);
             }
@@ -279,7 +272,6 @@ export class SubscriptionManager {
   static getInstance(): SubscriptionManager {
     if (!SubscriptionManager.instance) {
       SubscriptionManager.instance = new SubscriptionManager();
-      console.log('🔧 Created new SubscriptionManager singleton');
     }
     return SubscriptionManager.instance;
   }

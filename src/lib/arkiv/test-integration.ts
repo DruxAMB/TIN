@@ -8,22 +8,15 @@ export async function testArkivIntegration() {
   try {
     // Import and inspect the SDK
     const arkivSDK = await import('@arkiv-network/sdk');
-    console.log('Arkiv SDK exports:', Object.keys(arkivSDK));
     
     // Try to understand the client creation
     if (arkivSDK.createClient) {
-      console.log('createClient function available');
-      
       // Try to create a client with minimal config
       const client = arkivSDK.createClient({
         transport: arkivSDK.http('https://api.arkiv.network')
       });
       
-      console.log('Client created, methods:', Object.getOwnPropertyNames(Object.getPrototypeOf(client)));
-      
       return client;
-    } else {
-      console.log('Available methods:', arkivSDK);
     }
     
   } catch (error) {
@@ -36,15 +29,12 @@ export async function testArkivIntegration() {
 
 // Mock Arkiv client for development/testing when real client isn't available
 function createMockArkivClient() {
-  console.log('Creating mock Arkiv client for development');
-  
   const mockData = new Map<string, any>();
   const mockSubscriptions = new Map<string, Function[]>();
   
   return {
     // CRUD operations
     async create(collection: string, data: { id: string; data: any; ttl?: number }) {
-      console.log(`Mock CREATE: ${collection}`, data);
       mockData.set(`${collection}:${data.id}`, {
         ...data,
         _created: Date.now(),
@@ -54,7 +44,6 @@ function createMockArkivClient() {
     },
     
     async read(collection: string, id: string) {
-      console.log(`Mock READ: ${collection}:${id}`);
       const key = `${collection}:${id}`;
       const data = mockData.get(key);
       
@@ -70,7 +59,6 @@ function createMockArkivClient() {
     },
     
     async update(collection: string, id: string, updates: { data: any; ttl?: number }) {
-      console.log(`Mock UPDATE: ${collection}:${id}`, updates);
       const key = `${collection}:${id}`;
       const existing = mockData.get(key);
       
@@ -87,12 +75,10 @@ function createMockArkivClient() {
     },
     
     async delete(collection: string, id: string) {
-      console.log(`Mock DELETE: ${collection}:${id}`);
       return mockData.delete(`${collection}:${id}`);
     },
     
     async query(collection: string, query: any) {
-      console.log(`Mock QUERY: ${collection}`, query);
       const results: any[] = [];
       
       for (const [key, value] of mockData.entries()) {
@@ -131,7 +117,6 @@ function createMockArkivClient() {
     
     // Subscription operations
     async subscribe(channel: string, callback: Function) {
-      console.log(`Mock SUBSCRIBE: ${channel}`);
       if (!mockSubscriptions.has(channel)) {
         mockSubscriptions.set(channel, []);
       }
@@ -141,7 +126,6 @@ function createMockArkivClient() {
     },
     
     async unsubscribe(subscription: { channel: string; callback?: Function }) {
-      console.log(`Mock UNSUBSCRIBE: ${subscription.channel}`);
       const callbacks = mockSubscriptions.get(subscription.channel);
       if (callbacks && subscription.callback) {
         const index = callbacks.indexOf(subscription.callback);
@@ -150,7 +134,6 @@ function createMockArkivClient() {
     },
     
     async publish(channel: string, data: any) {
-      console.log(`Mock PUBLISH: ${channel}`, data);
       const callbacks = mockSubscriptions.get(channel);
       if (callbacks) {
         callbacks.forEach(callback => {
@@ -170,7 +153,6 @@ function createMockArkivClient() {
         const now = Date.now();
         for (const [key, value] of mockData.entries()) {
           if (value._expires && now > value._expires) {
-            console.log(`Mock TTL: Expiring ${key}`);
             mockData.delete(key);
           }
         }
@@ -194,7 +176,6 @@ let arkivClient: any = null;
 export async function getArkivClient() {
   if (!arkivClient) {
     // Always use mock client - this is specifically for mock mode
-    console.log('🔧 Creating mock Arkiv client for demo mode');
     arkivClient = createMockArkivClient();
     
     // Start TTL cleanup if using mock
