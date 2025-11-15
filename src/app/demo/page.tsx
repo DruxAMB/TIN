@@ -76,11 +76,6 @@ export default function DemoPage() {
 
   // Event handler for memory events
   const handleMemoryEvent = useCallback((event: MemoryEvent) => {
-    console.log('🎯 UI received memory event:', {
-      type: event.type,
-      agent: event.memory.agentType,
-      description: event.memory.content.description?.substring(0, 50) + '...'
-    });
 
     // Update events list (append at bottom like terminal)
     setEvents(prev => {
@@ -103,7 +98,6 @@ export default function DemoPage() {
         // Prevent duplicates by checking if memory ID already exists
         const exists = prev.some(m => m.id === event.memory.id);
         if (exists) {
-          console.log('🚫 Duplicate memory detected, skipping:', event.memory.id);
           return prev;
         }
         
@@ -167,11 +161,9 @@ export default function DemoPage() {
           
           // Double-check demo is still running before processing reactions
           if (!isRunning) {
-            console.log('⏸️ Demo paused, skipping agent reactions');  
             return;
           }
           try {
-            console.log(`💬 Triggering agent reactions to ${event.memory.agentType}'s memory`);
             
             const reactions = await Promise.all([
               // Each agent reacts to memories from other agents
@@ -182,8 +174,6 @@ export default function DemoPage() {
           
           const totalReactions = reactions.flat().length;
           if (totalReactions > 0) {
-            console.log(`🔄 Generated ${totalReactions} agent reactions`);
-            
             // 💬 Show communication animations
             if (event.memory.agentType !== 'sherlock' && reactions[0].length > 0) {
               updateAgentState('sherlock', '💬', 'Reacting to ' + event.memory.agentType, 1500);
@@ -210,10 +200,7 @@ export default function DemoPage() {
   useEffect(() => {
     const setupSubscriptions = async () => {
       try {
-        console.log('🔌 Setting up demo subscriptions...');
-        
         // Force cleanup any existing subscriptions first
-        console.log('🧹 Force cleanup existing subscriptions...');
         await subscriptionManager.cleanup();
         
         // Subscribe to all channels where agents publish
@@ -231,7 +218,6 @@ export default function DemoPage() {
         }
 
         subscriptionsRef.current = subscriptionIds;
-        console.log('✅ Demo subscriptions ready:', subscriptionIds.length, 'channels');
         
       } catch (error) {
         console.error('❌ Failed to setup subscriptions:', error);
@@ -264,7 +250,6 @@ export default function DemoPage() {
 
     intervalRef.current = setTimeout(async () => {
       const clue = currentMystery.clues[currentStep];
-      console.log(`🔍 Step ${currentStep + 1}: Analyzing "${clue.content}"`);
 
       try {
         // 🤖 Show analyzing animations
@@ -279,7 +264,6 @@ export default function DemoPage() {
           agents.current.moriarty.analyzeClue(clue, currentMystery.id)
         ]);
 
-        console.log(`✅ Step ${currentStep + 1} completed`);
         setCurrentStep(prev => prev + 1);
 
       } catch (error) {
@@ -298,7 +282,6 @@ export default function DemoPage() {
   // Demo controls
   const startDemo = () => {
     setIsRunning(true);
-    console.log('🎬 Demo started');
   };
 
   const pauseDemo = () => {
@@ -307,8 +290,6 @@ export default function DemoPage() {
     // Clear all pending reaction timeouts
     pendingReactions.current.forEach(timeout => clearTimeout(timeout));
     pendingReactions.current.clear();
-    
-    console.log('⏸️ Demo paused');
   };
 
   const resetDemo = () => {
@@ -322,8 +303,6 @@ export default function DemoPage() {
     pendingReactions.current.forEach(timeout => clearTimeout(timeout));
     pendingReactions.current.clear();
     reactionTimeouts.current.clear();
-    
-    console.log('🔄 Demo reset');
   };
 
   return (
