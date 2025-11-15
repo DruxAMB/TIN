@@ -518,17 +518,17 @@ export default function DemoPage() {
   };
 
   return (
-    <div className="min-h-screen bg-black py-8">
+    <div className="min-h-screen bg-white py-8">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         
         {/* Header */}
         <div className="mb-8">
           <div className="flex items-center justify-between">
             <div>
-              <h1 className="text-3xl font-bold text-white">Arkiv AI Ecosystem Showcase</h1>
-              <p className="text-gray-300 mt-2">Real-time blockchain performance with AI collaboration</p>
+              <h1 className="text-3xl font-bold text-black">Arkiv AI Ecosystem Showcase</h1>
+              <p className="text-gray-600 mt-2">Real-time blockchain performance with AI collaboration</p>
             </div>
-            <a href="/" className="flex items-center text-white hover:text-gray-300">
+            <a href="/" className="flex items-center text-black hover:text-gray-600 transition-colors">
               <ArrowLeft className="w-4 h-4 mr-2" />
               Back to Home
             </a>
@@ -536,107 +536,107 @@ export default function DemoPage() {
         </div>
 
         {/* Arkiv Performance Metrics Panel */}
-        <div className="mb-8 bg-gradient-to-r from-blue-900/20 to-purple-900/20 rounded-lg border border-blue-500/30 p-6">
+        <div className="mb-8 bg-gray-50 rounded-lg border border-gray-200 p-6">
           <div className="flex items-center justify-between mb-4">
             <div className="flex items-center">
-              <Activity className="w-6 h-6 text-blue-400 mr-3" />
-              <h2 className="text-xl font-bold text-blue-400">Arkiv Network Performance</h2>
+              <Activity className="w-6 h-6 text-black mr-3" />
+              <h2 className="text-xl font-bold text-black">Arkiv Network Performance</h2>
             </div>
-            <div className="text-xs text-gray-400 bg-black/50 px-2 py-1 rounded">
+            <div className="text-xs text-gray-600 bg-white border border-gray-200 px-2 py-1 rounded">
               LIVE METRICS
             </div>
           </div>
           
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
             {/* Total Transactions */}
-            <div className="bg-black/40 rounded-lg p-4 border border-gray-700">
+            <div className="bg-white rounded-lg p-4 border border-gray-200">
               <div className="flex items-center justify-between mb-2">
-                <BarChart3 className="w-4 h-4 text-green-400" />
-                <span className="text-2xl font-mono font-bold text-green-400">
+                <BarChart3 className="w-4 h-4 text-gray-600" />
+                <span className="text-2xl font-mono font-bold text-black">
                   {performanceMetrics.totalTransactions}
                 </span>
               </div>
-              <p className="text-xs text-gray-400">Total Transactions</p>
+              <p className="text-xs text-gray-500">Total Transactions</p>
             </div>
 
             {/* Avg Confirmation Time */}
-            <div className="bg-black/40 rounded-lg p-4 border border-gray-700">
+            <div className="bg-white rounded-lg p-4 border border-gray-200">
               <div className="flex items-center justify-between mb-2">
-                <Clock className="w-4 h-4 text-blue-400" />
-                <span className="text-2xl font-mono font-bold text-blue-400">
+                <Clock className="w-4 h-4 text-gray-600" />
+                <span className="text-2xl font-mono font-bold text-black">
                   {performanceMetrics.avgConfirmationTime}ms
                 </span>
               </div>
-              <p className="text-xs text-gray-400">Avg Confirmation</p>
+              <p className="text-xs text-gray-500">Avg Confirmation</p>
             </div>
 
             {/* Transactions Per Minute */}
-            <div className="bg-black/40 rounded-lg p-4 border border-gray-700">
+            <div className="bg-white rounded-lg p-4 border border-gray-200">
               <div className="flex items-center justify-between mb-2">
-                <TrendingUp className="w-4 h-4 text-purple-400" />
-                <span className="text-2xl font-mono font-bold text-purple-400">
+                <TrendingUp className="w-4 h-4 text-gray-600" />
+                <span className="text-2xl font-mono font-bold text-black">
                   {performanceMetrics.transactionsPerMinute}
                 </span>
               </div>
-              <p className="text-xs text-gray-400">Transactions/Min</p>
+              <p className="text-xs text-gray-500">Transactions/Min</p>
             </div>
 
             {/* Batch Efficiency */}
-            <div className="bg-black/40 rounded-lg p-4 border border-gray-700">
+            <div className="bg-white rounded-lg p-4 border border-gray-200">
               <div className="flex items-center justify-between mb-2">
-                <Zap className="w-4 h-4 text-yellow-400" />
-                <span className="text-2xl font-mono font-bold text-yellow-400">
+                <Zap className="w-4 h-4 text-gray-600" />
+                <span className="text-2xl font-mono font-bold text-black">
                   {performanceMetrics.batchEfficiency}%
                 </span>
               </div>
-              <p className="text-xs text-gray-400">Batch Efficiency</p>
+              <p className="text-xs text-gray-500">Batch Efficiency</p>
             </div>
           </div>
 
           {/* Performance Benefits */}
           <div className="mt-4 flex flex-wrap gap-2">
-            <span className="text-xs bg-green-500/20 text-green-400 px-2 py-1 rounded-full border border-green-500/30">
+            <span className="text-xs bg-gray-100 text-gray-700 px-2 py-1 rounded-full border border-gray-200">
               ⚡ High-frequency micro-interactions
             </span>
-            <span className="text-xs bg-blue-500/20 text-blue-400 px-2 py-1 rounded-full border border-blue-500/30">
+            <span className="text-xs bg-gray-100 text-gray-700 px-2 py-1 rounded-full border border-gray-200">
               🤝 Real-time AI collaboration  
             </span>
-            <span className="text-xs bg-purple-500/20 text-purple-400 px-2 py-1 rounded-full border border-purple-500/30">
+            <span className="text-xs bg-gray-100 text-gray-700 px-2 py-1 rounded-full border border-gray-200">
               🧠 Persistent AI memory on-chain
             </span>
           </div>
         </div>
 
         {/* Mystery Case */}
-        <div className="bg-black rounded-lg shadow-md p-6 mb-8 border border-gray-700">
+        <div className="bg-gray-50 rounded-lg shadow-md p-6 mb-8 border border-gray-200">
           <div className="flex items-center justify-between mb-3">
-            <h2 className="text-xl font-bold text-white">{currentMystery.title}</h2>
+            <h2 className="text-xl font-bold text-black">{currentMystery.title}</h2>
             {/* Connection Status Indicator */}
             <div className="flex items-center space-x-2 text-sm">
               <div className="w-2 h-2 bg-green-500 rounded-full animate-pulse"></div>
-              <span className="text-green-400">Connected</span>
+              <span className="text-green-600">Connected</span>
             </div>
           </div>
-          <p className="text-gray-300 mb-4">{currentMystery.description}</p>
+          <p className="text-gray-600 mb-4">{currentMystery.description}</p>
           
           {/* Progress Bar */}
           <div className="mb-4">
-            <div className="flex justify-between text-sm text-gray-300 mb-2">
+            <div className="flex justify-between text-sm text-gray-600 mb-2">
               <span>Progress: {currentStep}/{currentMystery.clues.length} clues analyzed</span>
               <div className="flex items-center space-x-2">
                 <span>{Math.round((currentStep / currentMystery.clues.length) * 100)}%</span>
                 {currentStep >= currentMystery.clues.length && (
-                  <span className="text-green-400 font-medium">✓ Analysis Complete</span>
+                  <span className="text-green-600 font-medium">✓ Analysis Complete</span>
                 )}
               </div>
             </div>
-            <div className="w-full bg-gray-700 rounded-full h-2">
+            <div className="w-full bg-gray-200 rounded-full h-2">
               <div 
-                className={`h-2 rounded-full transition-all duration-500 ease-out ${
-                  currentStep >= currentMystery.clues.length ? 'bg-green-500' : 'bg-blue-600'
-                }`}
-                style={{ width: `${(currentStep / currentMystery.clues.length) * 100}%` }}
-              ></div>
+                className="bg-black h-2 rounded-full transition-all duration-300"
+                style={{
+                  width: `${Math.min((currentStep / currentMystery.clues.length) * 100, 100)}%`
+                }}
+              />
             </div>
           </div>
           
@@ -653,7 +653,7 @@ export default function DemoPage() {
               {!isRunning ? (
                 <button
                   onClick={startDemo}
-                  className="flex items-center space-x-2 bg-green-600 text-white px-4 py-2 rounded hover:bg-green-700"
+                  className="flex items-center space-x-2 bg-black text-white px-4 py-2 rounded hover:bg-gray-800 transition-colors"
                   disabled={currentStep >= currentMystery.clues.length}
                 >
                   <Play className="w-4 h-4" />
@@ -662,7 +662,7 @@ export default function DemoPage() {
               ) : (
                 <button
                   onClick={pauseDemo}
-                  className="flex items-center space-x-2 bg-yellow-600 text-white px-4 py-2 rounded hover:bg-yellow-700"
+                  className="flex items-center space-x-2 bg-gray-600 text-white px-4 py-2 rounded hover:bg-gray-700 transition-colors"
                 >
                   <Pause className="w-4 h-4" />
                   <span>Pause</span>
@@ -671,7 +671,7 @@ export default function DemoPage() {
               
               <button
                 onClick={resetDemo}
-                className="flex items-center space-x-2 bg-gray-600 text-white px-4 py-2 rounded hover:bg-gray-700"
+                className="flex items-center space-x-2 bg-white border border-gray-300 text-black px-4 py-2 rounded hover:bg-gray-50 transition-colors"
               >
                 <RotateCcw className="w-4 h-4" />
                 <span>Reset</span>
@@ -679,7 +679,7 @@ export default function DemoPage() {
 
               <button
                 onClick={generateNewCase}
-                className="flex items-center space-x-2 bg-purple-600 text-white px-4 py-2 rounded hover:bg-purple-700"
+                className="flex items-center space-x-2 bg-white border border-gray-300 text-black px-4 py-2 rounded hover:bg-gray-50 transition-colors"
                 title="Generate a new mystery case"
               >
                 <Shuffle className="w-4 h-4" />
@@ -688,14 +688,14 @@ export default function DemoPage() {
             </div>
             
             {/* Controls */}
-            <div className="flex items-center space-x-4 text-sm text-gray-300">
+            <div className="flex items-center space-x-4 text-sm text-gray-600">
               {/* Speed Control */}
               <div className="flex items-center space-x-2">
                 <span>Speed:</span>
                 <select 
                   value={demoSpeed}
                   onChange={(e) => setDemoSpeed(Number(e.target.value))}
-                  className="bg-gray-800 border border-gray-600 text-white px-2 py-1 rounded text-sm"
+                  className="bg-white border border-gray-300 text-black px-2 py-1 rounded text-sm"
                 >
                   <option value={1000}>Fast (1s)</option>
                   <option value={3000}>Normal (3s)</option>
@@ -706,10 +706,10 @@ export default function DemoPage() {
               {/* Arkiv Mode Indicator */}
               <div className="flex items-center space-x-2">
                 <span>Storage:</span>
-                <div className={`px-2 py-1 rounded text-xs font-medium ${
+                <div className={`px-2 py-1 rounded text-xs font-medium border ${
                   process.env.NEXT_PUBLIC_USE_MOCK_CLIENT !== 'false' 
-                    ? 'bg-yellow-600 text-yellow-100' 
-                    : 'bg-green-600 text-green-100'
+                    ? 'bg-gray-100 text-gray-700 border-gray-300' 
+                    : 'bg-black text-white border-gray-300'
                 }`}>
                   {process.env.NEXT_PUBLIC_USE_MOCK_CLIENT !== 'false' ? 'Mock' : 'Arkiv'}
                 </div>
@@ -874,20 +874,20 @@ export default function DemoPage() {
         <div className="grid grid-cols-1 lg:grid-cols-2">
           
           {/* Live Memory Stream */}
-          <div className="bg-black rounded-l-lg shadow-md p-6 border border-gray-800">
+          <div className="bg-gray-50 rounded-l-lg shadow-md p-6 border border-gray-200">
             <h3 className="text-xl font-bold text-green-400 mb-4 flex items-center justify-between font-mono">
               <div className="flex items-center">
                 <Brain className="w-5 h-5 mr-2" />
                 Live Memory Stream
               </div>
-              <div className="text-sm text-green-500 bg-black px-2 py-1 rounded border border-green-800">
+              <div className="text-sm text-green-500 bg-white px-2 py-1 rounded border border-green-200">
                 {totalCounts.memories} memories
               </div>
             </h3>
             
             <div 
               ref={memoriesScrollRef}
-              className="max-h-96 overflow-y-auto scroll-smooth bg-black rounded border border-gray-700 p-4 pb-20"
+              className="max-h-96 overflow-y-auto scroll-smooth bg-white rounded border border-gray-200 p-4 pb-20"
               style={{ 
                 scrollbarWidth: 'none',
                 msOverflowStyle: 'none'
@@ -910,20 +910,20 @@ export default function DemoPage() {
           </div>
 
           {/* Real-time Events */}
-          <div className="bg-black rounded-r-lg shadow-md p-6 border border-gray-800">
+          <div className="bg-gray-50 rounded-r-lg shadow-md p-6 border border-gray-200">
             <h3 className="text-xl font-bold text-green-400 mb-4 flex items-center justify-between font-mono">
               <div className="flex items-center">
                 <Zap className="w-5 h-5 mr-2" />
                 Real-time Events
               </div>
-              <div className="text-sm text-green-500 bg-black px-2 py-1 rounded border border-green-800">
+              <div className="text-sm text-green-500 bg-white px-2 py-1 rounded border border-green-200">
                 {totalCounts.events} events
               </div>
             </h3>
             
             <div 
               ref={eventsScrollRef}
-              className="max-h-96 overflow-y-auto scroll-smooth bg-black rounded border border-gray-700 p-4 pb-20"
+              className="max-h-96 overflow-y-auto scroll-smooth bg-white rounded border border-gray-200 p-4 pb-20"
               style={{ 
                 scrollbarWidth: 'none',
                 msOverflowStyle: 'none'
