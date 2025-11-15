@@ -37,12 +37,12 @@ export default function DemoPage() {
     moriarty: new MoriartyAgent()
   });
 
-  // Subscription manager
-  const subscriptionManager = SubscriptionManager.getInstance();
-
   // Demo control
   const intervalRef = useRef<NodeJS.Timeout | null>(null);
   const subscriptionsRef = useRef<string[]>([]);
+  
+  // Subscription manager ref for stable access
+  const subscriptionManagerRef = useRef(SubscriptionManager.getInstance());
   
   // Auto-scroll refs
   const memoriesScrollRef = useRef<HTMLDivElement>(null);
@@ -204,7 +204,7 @@ export default function DemoPage() {
     const setupSubscriptions = async () => {
       try {
         // Force cleanup any existing subscriptions first
-        await subscriptionManager.cleanup();
+        await subscriptionManagerRef.current.cleanup();
         
         // Subscribe to all channels where agents publish
         const channels = [
@@ -216,7 +216,7 @@ export default function DemoPage() {
 
         const subscriptionIds = [];
         for (const channel of channels) {
-          const id = await subscriptionManager.subscribe(channel as any, handleMemoryEvent);
+          const id = await subscriptionManagerRef.current.subscribe(channel as any, handleMemoryEvent);
           subscriptionIds.push(id);
         }
 
@@ -233,7 +233,7 @@ export default function DemoPage() {
     return () => {
       subscriptionsRef.current.forEach(async (id) => {
         try {
-          await subscriptionManager.unsubscribeById(id);
+          await subscriptionManagerRef.current.unsubscribeById(id);
         } catch (error) {
           console.error('Failed to cleanup subscription:', error);
         }
