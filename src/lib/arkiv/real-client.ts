@@ -113,10 +113,10 @@ export function createRealArkivClient() {
           id,
           data,
           metadata: {
-            created: parseInt(entity.attributes.find(attr => attr.key === 'created')?.value || '0'),
+            created: entity.attributes.find((attr: any) => attr.key === 'created')?.value || '0',
             collection,
-            txHash: entity.txHash,
-            expiresAt: entity.expiresAt,
+            txHash: (entity as any).txHash, // Type assertion for missing property
+            expiresAt: (entity as any).expiresAt, // Type assertion for missing property
           }
         };
       } catch (error) {
@@ -250,7 +250,9 @@ export function createRealArkivClient() {
 
     async getTransactionStatus(txHash: string) {
       try {
-        const receipt = await publicClient.waitForTransactionReceipt({ hash: txHash as `0x${string}` });
+        const receipt = await publicClient.waitForTransactionReceipt({ 
+          hash: txHash as `0x${string}` 
+        });
         return receipt;
       } catch (error) {
         console.error('❌ Failed to get transaction status:', error);
