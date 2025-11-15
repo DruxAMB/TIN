@@ -15,7 +15,9 @@ export const getArkivClient = async () => {
   console.log('🔍 Arkiv Client Selection:', {
     envValue,
     useMock,
-    willUse: useMock ? 'MOCK' : 'REAL ARKIV'
+    willUse: useMock ? 'MOCK' : 'REAL ARKIV',
+    callTime: Date.now(),
+    callId: Math.random().toString(36).substr(2, 5)
   });
   
   if (useMock) {
@@ -27,12 +29,23 @@ export const getArkivClient = async () => {
     // Use real Arkiv client for production
     try {
       console.log('⛓️ Loading REAL Arkiv client...');
-      const { getRealArkivClient } = await import('./real-client');
-      const client = await getRealArkivClient();
+      const realClientModule = await import('./real-client');
+      console.log('📦 Real client module imported:', typeof realClientModule.getRealArkivClient);
+      
+      const client = await realClientModule.getRealArkivClient();
       console.log('✅ Real Arkiv client loaded successfully');
+      console.log('🔍 Real client methods:', {
+        hasCreate: typeof client.create,
+        hasWallet: typeof client.getWalletAddress,
+        hasHealth: typeof client.healthCheck
+      });
+      
       return client;
     } catch (error) {
-      console.error('❌ Failed to initialize real Arkiv client, falling back to mock:', error);
+      console.error('❌ CRITICAL: Real Arkiv client failed to load!');
+      console.error('❌ Error details:', error);
+      console.error('❌ Falling back to mock client');
+      
       // Fallback to mock client if real client fails
       const { getArkivClient: getMockClient } = await import('./test-integration');
       return await getMockClient();

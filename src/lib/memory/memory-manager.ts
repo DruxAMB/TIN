@@ -21,10 +21,21 @@ export class MemoryManager {
       };
 
       console.log('🔍 Getting Arkiv client...');
+      console.log('⏰ Timestamp:', Date.now(), 'Thread:', Math.random().toString(36).substr(2, 5));
+      
       // Store in Arkiv with TTL
       const client = await getArkivClient();
+      console.log('📬 MemoryManager received client at:', Date.now());
       
       console.log('📋 Client received, type:', typeof client, 'hasCreate:', typeof client.create);
+      
+      // Check if this is the real Arkiv client by looking for getWalletAddress method
+      const isRealClient = typeof client.getWalletAddress === 'function';
+      console.log('🔍 Client type detected:', isRealClient ? 'REAL ARKIV CLIENT' : 'MOCK CLIENT');
+      
+      if (isRealClient) {
+        console.log('💳 Using wallet:', client.getWalletAddress());
+      }
       
       // Check if client has create method (real vs mock client)
       if (typeof client.create === 'function') {
