@@ -23,6 +23,12 @@ export default function DemoPage() {
     moriarty: 0
   });
 
+  // Track actual totals (not just displayed items)
+  const [totalCounts, setTotalCounts] = useState({
+    memories: 0,
+    events: 0
+  });
+
   // Agent status states for emoji animations
   const [agentStates, setAgentStates] = useState({
     sherlock: { emoji: '🤔', activity: 'idle', isActive: false },
@@ -80,6 +86,9 @@ export default function DemoPage() {
   // Event handler for memory events
   const handleMemoryEvent = useCallback((event: MemoryEvent) => {
 
+    // Update total event count
+    setTotalCounts(prev => ({ ...prev, events: prev.events + 1 }));
+
     // Update events list (append at bottom like terminal)
     setEvents(prev => {
       const newEvents = [...prev, event].slice(-50); // Keep last 50 events
@@ -103,6 +112,9 @@ export default function DemoPage() {
         if (exists) {
           return prev;
         }
+        
+        // Increment total memory count for new memories
+        setTotalCounts(current => ({ ...current, memories: current.memories + 1 }));
         
         const newMemories = [...prev, event.memory].slice(-20); // Keep last 20 memories
         // Auto-scroll to bottom to show latest (like terminal/console) 
@@ -405,6 +417,7 @@ export default function DemoPage() {
     setMemories([]);
     setEvents([]);
     setAgentStats({ sherlock: 0, watson: 0, moriarty: 0 });
+    setTotalCounts({ memories: 0, events: 0 }); // Reset total counts
     
     // Clear all pending reaction timeouts and rate limiters
     pendingReactions.current.forEach(timeout => clearTimeout(timeout));
@@ -430,6 +443,7 @@ export default function DemoPage() {
     setMemories([]);
     setEvents([]);
     setAgentStats({ sherlock: 0, watson: 0, moriarty: 0 });
+    setTotalCounts({ memories: 0, events: 0 }); // Reset total counts
   };
 
   return (
@@ -724,7 +738,7 @@ export default function DemoPage() {
                 Live Memory Stream
               </div>
               <div className="text-sm text-green-500 bg-black px-2 py-1 rounded border border-green-800">
-                {memories.length} memories
+                {totalCounts.memories} memories
               </div>
             </h3>
             
@@ -760,7 +774,7 @@ export default function DemoPage() {
                 Real-time Events
               </div>
               <div className="text-sm text-green-500 bg-black px-2 py-1 rounded border border-green-800">
-                {events.length} events
+                {totalCounts.events} events
               </div>
             </h3>
             
