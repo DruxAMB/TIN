@@ -264,7 +264,14 @@ export default function DemoPage() {
           agents.current.moriarty.analyzeClue(clue, currentMystery.id)
         ]);
 
-        setCurrentStep(prev => prev + 1);
+        setCurrentStep(prev => {
+          const nextStep = prev + 1;
+          // Auto-pause demo when analysis is complete
+          if (nextStep >= currentMystery.clues.length) {
+            setTimeout(() => setIsRunning(false), 2000); // Brief delay to show completion
+          }
+          return nextStep;
+        });
 
       } catch (error) {
         console.error('❌ Error in demo step:', error);
@@ -339,11 +346,18 @@ export default function DemoPage() {
           <div className="mb-4">
             <div className="flex justify-between text-sm text-gray-300 mb-2">
               <span>Progress: {currentStep}/{currentMystery.clues.length} clues analyzed</span>
-              <span>{Math.round((currentStep / currentMystery.clues.length) * 100)}%</span>
+              <div className="flex items-center space-x-2">
+                <span>{Math.round((currentStep / currentMystery.clues.length) * 100)}%</span>
+                {currentStep >= currentMystery.clues.length && (
+                  <span className="text-green-400 font-medium">✓ Analysis Complete</span>
+                )}
+              </div>
             </div>
             <div className="w-full bg-gray-700 rounded-full h-2">
               <div 
-                className="bg-blue-600 h-2 rounded-full transition-all duration-500 ease-out"
+                className={`h-2 rounded-full transition-all duration-500 ease-out ${
+                  currentStep >= currentMystery.clues.length ? 'bg-green-500' : 'bg-blue-600'
+                }`}
                 style={{ width: `${(currentStep / currentMystery.clues.length) * 100}%` }}
               ></div>
             </div>
