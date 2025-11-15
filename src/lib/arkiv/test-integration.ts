@@ -67,8 +67,8 @@ function createMockArkivClient() {
       mockData.set(key, {
         ...existing,
         ...updates,
-        _updated: Date.now(),
-        _expires: updates.ttl ? Date.now() + updates.ttl : existing._expires
+        updated: Date.now(),
+        expiresAt: updates.ttl ? Date.now() + updates.ttl : existing.expiresAt
       });
       
       return { id, success: true };
@@ -140,7 +140,7 @@ function createMockArkivClient() {
           try {
             callback(data);
           } catch (error) {
-            console.error('Mock subscription callback error:', error);
+            // Silent mock errors
           }
         });
       }
