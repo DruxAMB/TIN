@@ -6,6 +6,32 @@ import { http } from 'viem';
 const PRIVATE_KEY = process.env.NEXT_PUBLIC_ARKIV_PRIVATE_KEY || '0x0988d9711a5b5501f2a53197339de5e582a932dc0e8708569da0803749aadb8a';
 const RPC_URL = process.env.NEXT_PUBLIC_ARKIV_RPC_URL || 'https://mendoza.hoodi.arkiv.network/rpc';
 
+// Define Mendoza testnet chain configuration manually
+const mendozaChain = {
+  id: 60138453025,
+  name: 'Mendoza Testnet',
+  network: 'mendoza',
+  nativeCurrency: {
+    decimals: 18,
+    name: 'ARK',
+    symbol: 'ARK',
+  },
+  rpcUrls: {
+    default: {
+      http: [RPC_URL],
+    },
+    public: {
+      http: [RPC_URL],
+    },
+  },
+  blockExplorers: {
+    default: {
+      name: 'Mendoza Explorer',
+      url: 'https://explorer.mendoza.hoodi.arkiv.network',
+    },
+  },
+};
+
 // Subscription storage
 const subscriptions = new Map<string, Function[]>();
 let subscriptionCounter = 0;
@@ -18,14 +44,14 @@ const dec = new TextDecoder();
 export function createRealArkivClient() {
   // Set up wallet client for write operations
   const walletClient = arkiv.createWalletClient({
-    chain: arkiv.mendoza,
+    chain: mendozaChain,
     transport: arkiv.http(RPC_URL),
     account: privateKeyToAccount(PRIVATE_KEY as `0x${string}`),
   });
 
-  // Set up public client for read operations
+  // Set up public client for read operations  
   const publicClient = arkiv.createPublicClient({
-    chain: arkiv.mendoza,
+    chain: mendozaChain,
     transport: http(RPC_URL),
   });
 
@@ -46,13 +72,13 @@ export function createRealArkivClient() {
         
         const { entityKey, txHash } = await walletClient.createEntity({
           payload,
-          contentType: 'application/json',
+          contentType: 'application/json' as any, // Type assertion to bypass MimeType constraint
           attributes: [
             { key: 'collection', value: collection },
             { key: 'type', value: data.type || 'data' },
             { key: 'created', value: Date.now().toString() },
-            ...(data.agentType ? [{ key: 'agentType', value: data.agentType }] : []),
-            ...(data.mysteryId ? [{ key: 'mysteryId', value: data.mysteryId }] : []),
+            ...(data.data?.agentType ? [{ key: 'agentType', value: data.data.agentType }] : []),
+            ...(data.data?.mysteryId ? [{ key: 'mysteryId', value: data.data.mysteryId }] : []),
           ],
           expiresIn: options.ttl || 3600, // 1 hour default TTL
         });
@@ -196,7 +222,7 @@ export function createRealArkivClient() {
       try {
         const creates = items.map(data => ({
           payload: enc.encode(JSON.stringify(data)),
-          contentType: 'application/json',
+          contentType: 'application/json' as any,
           attributes: [
             { key: 'collection', value: collection },
             { key: 'type', value: data.type || 'data' },

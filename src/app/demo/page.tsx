@@ -14,7 +14,19 @@ export default function DemoPage() {
   console.log('🔧 Environment Debug:', {
     NEXT_PUBLIC_USE_MOCK_CLIENT: process.env.NEXT_PUBLIC_USE_MOCK_CLIENT,
     NEXT_PUBLIC_ARKIV_RPC_URL: process.env.NEXT_PUBLIC_ARKIV_RPC_URL,
+    NEXT_PUBLIC_ARKIV_PRIVATE_KEY: process.env.NEXT_PUBLIC_ARKIV_PRIVATE_KEY ? 'SET' : 'MISSING',
     NODE_ENV: process.env.NODE_ENV
+  });
+
+  // Force test Arkiv client initialization
+  console.log('🧪 Testing Arkiv client initialization...');
+  import('@/lib/arkiv/client').then(async ({ getArkivClient }) => {
+    try {
+      const client = await getArkivClient();
+      console.log('✅ Arkiv client loaded:', typeof client);
+    } catch (error) {
+      console.error('❌ Arkiv client failed:', error);
+    }
   });
 
   // Core state
