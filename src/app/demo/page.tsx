@@ -531,18 +531,33 @@ export default function DemoPage() {
               </button>
             </div>
             
-            {/* Speed Control */}
-            <div className="flex items-center space-x-2 text-sm text-gray-300">
-              <span>Speed:</span>
-              <select 
-                value={demoSpeed}
-                onChange={(e) => setDemoSpeed(Number(e.target.value))}
-                className="bg-gray-800 border border-gray-600 text-white px-2 py-1 rounded text-sm"
-              >
-                <option value={1000}>Fast (1s)</option>
-                <option value={3000}>Normal (3s)</option>
-                <option value={5000}>Slow (5s)</option>
-              </select>
+            {/* Controls */}
+            <div className="flex items-center space-x-4 text-sm text-gray-300">
+              {/* Speed Control */}
+              <div className="flex items-center space-x-2">
+                <span>Speed:</span>
+                <select 
+                  value={demoSpeed}
+                  onChange={(e) => setDemoSpeed(Number(e.target.value))}
+                  className="bg-gray-800 border border-gray-600 text-white px-2 py-1 rounded text-sm"
+                >
+                  <option value={1000}>Fast (1s)</option>
+                  <option value={3000}>Normal (3s)</option>
+                  <option value={5000}>Slow (5s)</option>
+                </select>
+              </div>
+
+              {/* Arkiv Mode Indicator */}
+              <div className="flex items-center space-x-2">
+                <span>Storage:</span>
+                <div className={`px-2 py-1 rounded text-xs font-medium ${
+                  process.env.NEXT_PUBLIC_USE_MOCK_CLIENT !== 'false' 
+                    ? 'bg-yellow-600 text-yellow-100' 
+                    : 'bg-green-600 text-green-100'
+                }`}>
+                  {process.env.NEXT_PUBLIC_USE_MOCK_CLIENT !== 'false' ? 'Mock' : 'Arkiv'}
+                </div>
+              </div>
             </div>
           </div>
         </div>
