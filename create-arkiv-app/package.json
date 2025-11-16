@@ -1,0 +1,35 @@
+{
+  "name": "create-arkiv-app",
+  "version": "1.0.0",
+  "description": "Create collaborative AI applications with Arkiv blockchain in seconds",
+  "main": "index.js",
+  "bin": {
+    "create-arkiv-app": "./index.js"
+  },
+  "scripts": {
+    "test": "node test.js"
+  },
+  "keywords": [
+    "arkiv",
+    "blockchain",
+    "ai",
+    "agents",
+    "collaborative",
+    "template",
+    "starter"
+  ],
+  "author": "Arkiv Community",
+  "license": "MIT",
+  "dependencies": {
+    "chalk": "^4.1.2",
+    "commander": "^9.4.1",
+    "inquirer": "^8.2.5",
+    "fs-extra": "^11.1.1",
+    "validate-npm-package-name": "^5.0.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/arkiv-network/create-arkiv-app.git"
+  },
+  "homepage": "https://docs.arkiv.network/create-arkiv-app"
+}
