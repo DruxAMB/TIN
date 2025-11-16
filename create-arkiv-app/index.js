@@ -166,20 +166,25 @@ async function generatePackageJson(projectPath, projectName, config) {
       "test:agents": "node scripts/test-agents.js"
     },
     dependencies: {
-      "next": "^16.0.3",
-      "react": "^19.0.0",
-      "react-dom": "^19.0.0",
-      "@arkiv/client": "latest",
-      "lucide-react": "^0.344.0"
+      "@arkiv-network/sdk": "^0.4.4",
+      "@react-three/drei": "^10.7.7",
+      "@react-three/fiber": "^9.4.0",
+      "@types/three": "^0.181.0",
+      "lucide-react": "^0.553.0",
+      "next": "16.0.3",
+      "react": "19.2.0",
+      "react-dom": "19.2.0",
+      "three": "^0.181.1",
+      "zustand": "^5.0.8"
     },
     devDependencies: {
+      "@tailwindcss/postcss": "^4",
       "@types/node": "^20",
-      "@types/react": "^18",
-      "@types/react-dom": "^18",
-      "eslint": "^8",
+      "@types/react": "^19", 
+      "@types/react-dom": "^19",
+      "eslint": "^9",
       "eslint-config-next": "16.0.3",
-      "postcss": "^8",
-      "tailwindcss": "^3.4.1",
+      "tailwindcss": "^4",
       "typescript": "^5"
     }
   };

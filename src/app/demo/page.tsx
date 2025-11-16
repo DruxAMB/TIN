@@ -6,7 +6,7 @@ import { SherlockAgent } from '@/lib/agents/sherlock-agent';
 import { WatsonAgent } from '@/lib/agents/watson-agent';
 import { MoriartyAgent } from '@/lib/agents/moriarty-agent';
 import { AgentMemory, MemoryEvent } from '@/types/memory';
-import { mysteries, getRandomMystery, getRandomMysteryExcluding } from '@/data/mysteries';
+import { getRandomMystery, getRandomMysteryExcluding } from '@/data/mysteries';
 import { SubscriptionManager } from '@/lib/memory/subscription-manager';
 
 export default function DemoPage() {
