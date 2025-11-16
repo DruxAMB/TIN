@@ -26,10 +26,10 @@ npm run dev
 
 What if AI agents could have memory systems like humans? They remember important things, gradually forget irrelevant details, learn from each other's experiences, and even argue about contradictions. This project showcases exactly that through:
 
-- **🔄 CRUD Operations**: Dynamic memory lifecycle management
-- **⏰ TTL Innovation**: Adaptive memory expiration algorithms that mimic human forgetting patterns  
-- **📡 Real-time Subscriptions**: Instant knowledge sharing between agents
-- **🔍 Advanced Queries**: Semantic search and collective intelligence formation
+- **🔄 CRUD Operations**: ✅ **REAL** - Dynamic memory lifecycle with Arkiv blockchain entities
+- **⏰ TTL Innovation**: ✅ **REAL** - Arkiv's native expiration system with batched transactions  
+- **📡 Real-time Subscriptions**: ⚠️ **DEMO** - Simulated for local collaboration (Arkiv integration planned)
+- **🔍 Advanced Queries**: 🚧 **PLANNED** - Semantic search capabilities (coming soon)
 
 ## 🕵️ Live Demo: The Detective Agency
 
@@ -41,10 +41,10 @@ Watch three AI detective agents collaborate to solve mysteries:
 
 ### ✨ What Makes This Special
 
-1. **Real-time Collaboration**: When Sherlock finds a clue, Watson instantly gets notified and reacts
-2. **Natural Forgetting**: Old, disproven theories automatically expire using TTL
-3. **Memory Conflicts**: When agents disagree, they debate and resolve contradictions
-4. **Collective Intelligence**: The network becomes smarter than individual agents
+1. **Blockchain Persistence**: ✅ Memories stored on real Arkiv testnet with transaction hashes
+2. **Natural Forgetting**: ✅ Automatic expiration using Arkiv's native TTL system
+3. **Collaborative AI**: ⚠️ Agents share insights through simulated real-time events
+4. **Performance Monitoring**: ✅ Live blockchain metrics with actual confirmation times
 
 ## 🚀 Quick Start
 
@@ -102,6 +102,29 @@ npx create-arkiv-app@latest --template chat         # Real-time chat agents
 - **Size**: 184 kB (optimized for quick downloads)
 - **Dependencies**: 5 core packages (chalk, commander, inquirer, fs-extra, validate-npm-package-name)
 - **License**: MIT (developer-friendly)
+
+---
+
+## 🔍 **Implementation Transparency**
+
+### ✅ **What's REAL Arkiv Blockchain:**
+- **Memory Storage**: All agent memories stored as entities on Mendoza testnet
+- **Transaction Hashes**: Every memory creation gets a real blockchain transaction
+- **TTL Expiration**: Native Arkiv expiration system (no manual cleanup needed)
+- **Batched Operations**: Efficient transaction batching with 2-second windows
+- **Performance Metrics**: Real confirmation times and gas costs
+
+### ⚠️ **What's Demo/Simulated:**
+- **Real-time Subscriptions**: Local in-memory callbacks (works in single session)
+- **Cross-Agent Communication**: Simulated for demo purposes
+- **Live Updates**: Browser-local only (no multi-user sync yet)
+
+### 🚧 **What's Planned:**
+- **Advanced Queries**: Waiting for Arkiv query API maturity
+- **Multi-User Subscriptions**: Real cross-session collaboration
+- **Semantic Search**: AI-powered memory retrieval
+
+**🎯 Bottom Line**: The memories are REAL blockchain data, the collaboration is simulated for demo impact.
 
 ---
 
@@ -174,31 +197,31 @@ interface AgentMemory {
 }
 ```
 
-## 🎪 Arkiv Features Showcase
+## 🎪 Arkiv Features Implementation Status
 
-### 1. CRUD Operations
-- **Create**: Agents generate memories from clue analysis
-- **Read**: Query personal and collective knowledge bases  
-- **Update**: Modify confidence scores and link related memories
-- **Delete**: Natural expiration through TTL mechanisms
+### 1. ✅ CRUD Operations (REAL ARKIV)
+- **✅ Create**: Agents store memories as Arkiv blockchain entities with batching
+- **✅ Read**: Fetch stored memories using entityKey from Arkiv network  
+- **⚠️ Update**: Creates new entities (Arkiv design limitation)
+- **❌ Delete**: Not supported - entities naturally expire via TTL
 
-### 2. TTL Innovation
-- **Adaptive Expiration**: Frequently accessed memories live longer
-- **Relevance Decay**: Unused information naturally fades
-- **Memory Hierarchies**: Short-term (minutes) → Working (hours) → Long-term (days)
-- **Collaborative Weight**: Memories referenced by multiple agents persist
+### 2. ✅ TTL Innovation (REAL ARKIV)
+- **✅ Native Expiration**: Uses Arkiv's built-in `expiresIn` parameter
+- **✅ Batched Transactions**: 2-second batching for efficiency
+- **✅ Performance Tracking**: Real confirmation times from blockchain
+- **✅ Automatic Cleanup**: Arkiv handles memory expiration natively
 
-### 3. Real-time Subscriptions
-- **Global Discovery**: All agents see new insights immediately
-- **Agent-to-Agent**: Direct communication channels
-- **Conflict Alerts**: Real-time contradiction notifications
-- **Knowledge Cascades**: Watch insights propagate through the network
+### 3. ⚠️ Real-time Subscriptions (DEMO MODE)
+- **⚠️ Local Simulation**: In-memory callbacks for demo purposes
+- **⚠️ Single-Session**: Works within one browser session
+- **🚧 Arkiv Integration**: Planned for multi-user real-time collaboration
+- **✅ Event Persistence**: Published events stored as Arkiv entities
 
-### 4. Advanced Queries
-- **Semantic Search**: Find memories by meaning, not keywords
-- **Pattern Recognition**: Discover connections across agent experiences
-- **Collective Intelligence**: Query the entire network's knowledge
-- **Temporal Analysis**: Track how understanding evolves
+### 4. 🚧 Advanced Queries (PLANNED)
+- **🚧 Semantic Search**: Coming with Arkiv query capabilities
+- **🚧 Pattern Recognition**: Planned advanced filtering
+- **🚧 Cross-Agent Queries**: Multi-agent knowledge discovery
+- **⚠️ Basic Filtering**: Currently returns empty results with warning
 
 ## 🧪 Demo Scenarios
 
@@ -210,21 +233,21 @@ interface AgentMemory {
 ### Mystery 2: The Poisoned Professor  
 - **Difficulty**: Hard
 - **Key Features**: Medical analysis, conspiracy detection, multi-agent collaboration
-- **Subscription Showcase**: Real-time sharing of medical insights
+- **Demo Feature**: Simulated real-time sharing of medical insights
 
 ### Mystery 3: The Digital Ghost
 - **Difficulty**: Easy  
 - **Key Features**: Technical analysis, insider threat detection
-- **Query Showcase**: Connecting digital evidence patterns
+- **Blockchain Feature**: Evidence stored as persistent Arkiv entities
 
 ## 🎯 Hackathon Success Criteria
 
 ### Technical Excellence (40%)
-- ✅ **All 4 Arkiv Features**: Meaningfully integrated throughout
-- ✅ **Novel TTL Implementation**: Adaptive algorithms based on human memory research
-- ✅ **Real-time Architecture**: Complex subscription patterns with conflict resolution
-- ✅ **Advanced Queries**: Semantic search and pattern recognition
-- ✅ **Developer Feedback**: Comprehensive documentation of Arkiv experience
+- ✅ **CRUD + TTL (Real)**: Blockchain persistence with native expiration
+- ⚠️ **Subscriptions (Demo)**: Local simulation for collaboration showcase  
+- 🚧 **Queries (Planned)**: Architecture ready for Arkiv query integration
+- ✅ **Performance Monitoring**: Real transaction metrics and batching
+- ✅ **Developer Feedback**: Honest assessment of Arkiv capabilities and limitations
 
 ### Product Innovation (30%)
 - ✅ **Genuine Problem**: Solves AI's lack of persistent, collaborative memory
