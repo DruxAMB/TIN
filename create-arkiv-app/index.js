@@ -63,11 +63,13 @@ async function createApp(projectDirectory, options) {
       name: 'template',
       message: '🎯 Which template would you like to use?',
       choices: [
-        { name: '🕵️  AI Detective Agents (Full Demo)', value: 'ai-agents' },
-        { name: '🤖 Basic AI Agents (Minimal)', value: 'basic' },
-        { name: '⚡ Real-time Chat Agents', value: 'chat' }
+        { name: ' CRUD Operations (Hello World)', value: 'crud' },
+        { name: '⏰ TTL & Expiration (Proposals)', value: 'ttl' },
+        { name: '🔍 Advanced Queries (Vote Tally)', value: 'queries' },
+        { name: '📡 Real-time Subscriptions (Live Events)', value: 'subscriptions' },
+        { name: '🏷️  Rich Attributes (Task Manager)', value: 'attributes' }
       ],
-      default: 'ai-agents'
+      default: 'crud'
     },
     {
       type: 'confirm',
