@@ -13,10 +13,16 @@ export default function CRUDExample() {
   const [isLoading, setIsLoading] = useState(false);
 
   // Initialize Arkiv clients
+  const privateKey = process.env.NEXT_PUBLIC_PRIVATE_KEY || process.env.NEXT_PUBLIC_ARKIV_PRIVATE_KEY;
+  
+  if (!privateKey) {
+    throw new Error('Missing NEXT_PUBLIC_PRIVATE_KEY or NEXT_PUBLIC_ARKIV_PRIVATE_KEY in environment variables');
+  }
+
   const walletClient = createWalletClient({
     chain: mendoza,
     transport: http(),
-    account: privateKeyToAccount(process.env.NEXT_PUBLIC_PRIVATE_KEY as `0x${string}`),
+    account: privateKeyToAccount(privateKey as `0x${string}`),
   });
 
   const publicClient = createPublicClient({
@@ -106,9 +112,15 @@ export default function CRUDExample() {
                 <p className="text-green-200">
                   ✅ <strong>Entity Created!</strong>
                 </p>
-                <p className="text-sm font-mono text-green-300 break-all">
-                  Key: {entityKey}
-                </p>
+                <a 
+                  href={`https://explorer.mendoza.hoodi.arkiv.network/entity/${entityKey}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-sm font-mono text-green-300 hover:text-green-200 break-all cursor-pointer underline decoration-dotted hover:decoration-solid transition-colors"
+                  title="View on Arkiv Explorer"
+                >
+                  🔗 Key: {entityKey}
+                </a>
               </div>
             )}
           </div>
@@ -140,17 +152,27 @@ export default function CRUDExample() {
           {/* Instructions */}
           <div className="mt-12 p-6 bg-yellow-900/20 rounded-lg border border-yellow-500/30">
             <h3 className="text-xl font-bold text-yellow-200 mb-3">
-              🎯 How to Use:
+              🎯 How it Works:
             </h3>
             <ol className="text-yellow-100 space-y-2">
-              <li>1. <strong>Enter a message</strong> and click "Create Entity"</li>
-              <li>2. <strong>Copy the entity key</strong> from the success message</li>
-              <li>3. <strong>Click "Read Entity"</strong> to retrieve your stored data</li>
-              <li>4. <strong>Check the console</strong> for detailed transaction info</li>
+              <li><strong>1. CREATE:</strong> Store your message on Arkiv blockchain</li>
+              <li><strong>2. READ:</strong> Retrieve the stored data using the entity key</li>
+              <li><strong>3. EXPLORE:</strong> Click the entity key to view on Arkiv Explorer</li>
             </ol>
-            <p className="text-yellow-200 mt-4 text-sm">
-              💡 <strong>Learn:</strong> This demonstrates Arkiv's basic CRUD operations with blockchain persistence!
-            </p>
+            
+            <div className="mt-4 p-3 bg-blue-900/30 rounded-lg border border-blue-500/30">
+              <p className="text-blue-200 text-sm">
+                📚 <strong>Explore More:</strong> Learn about CRUD operations and entity management in the{' '}
+                <a 
+                  href="https://arkiv.network/docs#overview"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-blue-300 hover:text-blue-200 underline decoration-dotted hover:decoration-solid transition-colors"
+                >
+                  official Arkiv documentation
+                </a>
+              </p>
+            </div>
           </div>
         </div>
       </div>

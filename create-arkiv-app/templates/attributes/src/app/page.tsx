@@ -34,10 +34,16 @@ export default function AttributesExample() {
   const [isLoading, setIsLoading] = useState(false);
 
   // Initialize Arkiv clients
+  const privateKey = process.env.NEXT_PUBLIC_PRIVATE_KEY || process.env.NEXT_PUBLIC_ARKIV_PRIVATE_KEY;
+  
+  if (!privateKey) {
+    throw new Error('Missing NEXT_PUBLIC_PRIVATE_KEY or NEXT_PUBLIC_ARKIV_PRIVATE_KEY in environment variables');
+  }
+
   const walletClient = createWalletClient({
     chain: mendoza,
     transport: http(),
-    account: privateKeyToAccount(process.env.NEXT_PUBLIC_PRIVATE_KEY as `0x${string}`),
+    account: privateKeyToAccount(privateKey as `0x${string}`),
   });
 
   const publicClient = createPublicClient({
@@ -128,12 +134,12 @@ export default function AttributesExample() {
         const attrs = Object.fromEntries(entity.attributes.map(a => [a.key, a.value]));
         return {
           entityKey: entity.key,
-          title: attrs.title || 'Unknown',
-          priority: parseInt(attrs.priority) || 1,
-          category: attrs.category || 'unknown',
-          status: attrs.status || 'unknown',
-          assignee: attrs.assignee || 'unassigned',
-          created: parseInt(attrs.created) || Date.now()
+          title: String(attrs.title || 'Unknown'),
+          priority: parseInt(String(attrs.priority)) || 1,
+          category: String(attrs.category || 'unknown'),
+          status: String(attrs.status || 'unknown'),
+          assignee: String(attrs.assignee || 'unassigned'),
+          created: parseInt(String(attrs.created)) || Date.now()
         };
       });
 
@@ -351,9 +357,15 @@ export default function AttributesExample() {
                       </span>
                     </div>
 
-                    <p className="text-xs font-mono text-white/60 break-all">
-                      {task.entityKey.substring(0, 30)}...
-                    </p>
+                    <a 
+                      href={`https://explorer.mendoza.hoodi.arkiv.network/entity/${task.entityKey}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-xs font-mono text-blue-400 hover:text-blue-300 break-all cursor-pointer underline decoration-dotted hover:decoration-solid transition-colors"
+                      title="View on Arkiv Explorer"
+                    >
+                      🔗 {task.entityKey.substring(0, 30)}...
+                    </a>
                   </div>
                 ))
               )}
@@ -381,6 +393,20 @@ const results = await publicClient.buildQuery()
           <p className="text-purple-200 mt-3">
             💡 <strong>Key insight:</strong> Attributes make your entities queryable like a database!
           </p>
+          
+          <div className="mt-4 p-3 bg-blue-900/30 rounded-lg border border-blue-500/30">
+            <p className="text-blue-200 text-sm">
+              📚 <strong>Explore More:</strong> Learn about rich attributes, metadata, and complex filtering in the{' '}
+              <a 
+                href="https://arkiv.network/docs#overview"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-blue-300 hover:text-blue-200 underline decoration-dotted hover:decoration-solid transition-colors"
+              >
+                official Arkiv documentation
+              </a>
+            </p>
+          </div>
         </div>
       </div>
     </div>

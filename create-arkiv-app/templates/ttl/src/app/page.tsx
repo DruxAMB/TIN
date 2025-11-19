@@ -19,10 +19,16 @@ export default function TTLExample() {
   const [isLoading, setIsLoading] = useState(false);
 
   // Initialize Arkiv clients
+  const privateKey = process.env.NEXT_PUBLIC_PRIVATE_KEY || process.env.NEXT_PUBLIC_ARKIV_PRIVATE_KEY;
+  
+  if (!privateKey) {
+    throw new Error('Missing NEXT_PUBLIC_PRIVATE_KEY or NEXT_PUBLIC_ARKIV_PRIVATE_KEY in environment variables');
+  }
+
   const walletClient = createWalletClient({
     chain: mendoza,
     transport: http(),
-    account: privateKeyToAccount(process.env.NEXT_PUBLIC_PRIVATE_KEY as `0x${string}`),
+    account: privateKeyToAccount(privateKey as `0x${string}`),
   });
 
   const publicClient = createPublicClient({
@@ -185,9 +191,15 @@ export default function TTLExample() {
                           Proposal #{index + 1}
                         </h3>
                         <p className="text-white/90 mb-3">"{proposal.text}"</p>
-                        <p className="text-sm font-mono text-white/70 break-all">
-                          Key: {proposal.entityKey}
-                        </p>
+                        <a 
+                          href={`https://explorer.mendoza.hoodi.arkiv.network/entity/${proposal.entityKey}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="text-sm font-mono text-blue-400 hover:text-blue-300 break-all cursor-pointer underline decoration-dotted hover:decoration-solid transition-colors"
+                          title="View on Arkiv Explorer"
+                        >
+                          🔗 Key: {proposal.entityKey}
+                        </a>
                       </div>
                       <div className="text-right ml-4">
                         <div className={`text-2xl font-bold mb-2 ${
@@ -227,11 +239,25 @@ export default function TTLExample() {
               🎯 How TTL Works:
             </h3>
             <ol className="text-yellow-100 space-y-2">
-              <li>1. <strong>Create a proposal</strong> with 2-minute expiration</li>
-              <li>2. <strong>Watch the countdown</strong> - entities expire automatically</li>
-              <li>3. <strong>Extend before expiry</strong> to add more time</li>
-              <li>4. <strong>Expired entities</strong> are automatically removed by Arkiv</li>
+              <li>1. <strong>CREATE:</strong> Create a proposal with 2-minute TTL</li>
+              <li>2. <strong>WATCH:</strong> See countdown timer in real-time</li>
+              <li>3. <strong>EXTEND:</strong> Add more time before expiration</li>
+              <li>4. <strong>EXPIRE:</strong> Watch entities automatically expire</li>
             </ol>
+            
+            <div className="mt-4 p-3 bg-blue-900/30 rounded-lg border border-blue-500/30">
+              <p className="text-blue-200 text-sm">
+                📚 <strong>Explore More:</strong> Learn about TTL, entity expiration, and extension in the{' '}
+                <a 
+                  href="https://arkiv.network/docs#overview"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-blue-300 hover:text-blue-200 underline decoration-dotted hover:decoration-solid transition-colors"
+                >
+                  official Arkiv documentation
+                </a>
+              </p>
+            </div>
             <div className="mt-4 p-4 bg-orange-800/30 rounded">
               <p className="text-orange-200 font-semibold">
                 💡 <strong>Key Insight:</strong> TTL eliminates the need for manual cleanup!

@@ -23,10 +23,16 @@ export default function SubscriptionsExample() {
   const stopSubscriptionRef = useRef<(() => void) | null>(null);
 
   // Initialize Arkiv clients
+  const privateKey = process.env.NEXT_PUBLIC_PRIVATE_KEY || process.env.NEXT_PUBLIC_ARKIV_PRIVATE_KEY;
+  
+  if (!privateKey) {
+    throw new Error('Missing NEXT_PUBLIC_PRIVATE_KEY or NEXT_PUBLIC_ARKIV_PRIVATE_KEY in environment variables');
+  }
+
   const walletClient = createWalletClient({
     chain: mendoza,
     transport: http(),
-    account: privateKeyToAccount(process.env.NEXT_PUBLIC_PRIVATE_KEY as `0x${string}`),
+    account: privateKeyToAccount(privateKey as `0x${string}`),
   });
 
   const publicClient = createPublicClient({
@@ -44,7 +50,7 @@ export default function SubscriptionsExample() {
             // Fetch the full entity to get details
             const entity = await publicClient.getEntity(e.entityKey);
             const attrs = Object.fromEntries(
-              entity.attributes.map(a => [a.key, a.value])
+              entity.attributes.map(a => [a.key, String(a.value)])
             );
             const text = entity.toText();
 
@@ -285,9 +291,15 @@ export default function SubscriptionsExample() {
                     </p>
                     
                     <div className="flex justify-between items-center">
-                      <p className="text-xs text-white/60 font-mono break-all">
-                        {event.entityKey.substring(0, 20)}...
-                      </p>
+                      <a 
+                        href={`https://explorer.mendoza.hoodi.arkiv.network/entity/${event.entityKey}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-xs text-blue-400 hover:text-blue-300 font-mono break-all cursor-pointer underline decoration-dotted hover:decoration-solid transition-colors"
+                        title="View on Arkiv Explorer"
+                      >
+                        🔗 {event.entityKey.substring(0, 20)}...
+                      </a>
                       {event.type === 'created' && event.attributes.type === 'test_message' && (
                         <button
                           onClick={() => extendEntity(event.entityKey)}
@@ -325,6 +337,20 @@ export default function SubscriptionsExample() {
           <p className="text-blue-200 mt-3">
             💡 <strong>Real-time blockchain events</strong> - no polling needed!
           </p>
+          
+          <div className="mt-4 p-3 bg-blue-900/30 rounded-lg border border-blue-500/30">
+            <p className="text-blue-200 text-sm">
+              📚 <strong>Explore More:</strong> Learn about real-time subscriptions and event streaming in the{' '}
+              <a 
+                href="https://arkiv.network/docs#overview"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-blue-300 hover:text-blue-200 underline decoration-dotted hover:decoration-solid transition-colors"
+              >
+                official Arkiv documentation
+              </a>
+            </p>
+          </div>
         </div>
       </div>
     </div>
