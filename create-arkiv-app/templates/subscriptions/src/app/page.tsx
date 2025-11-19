@@ -19,7 +19,9 @@ export default function SubscriptionsExample() {
   const [message, setMessage] = useState('');
   const [events, setEvents] = useState<LiveEvent[]>([]);
   const [isListening, setIsListening] = useState(false);
-  const [isLoading, setIsLoading] = useState(false);
+  const [isStarting, setIsStarting] = useState(false);
+  const [isCreating, setIsCreating] = useState(false);
+  const [extendingKeys, setExtendingKeys] = useState<Set<string>>(new Set());
   const stopSubscriptionRef = useRef<(() => void) | null>(null);
 
   // Initialize Arkiv clients
@@ -42,7 +44,7 @@ export default function SubscriptionsExample() {
 
   // Start watching for live events
   const startWatching = async () => {
-    setIsLoading(true);
+    setIsStarting(true);
     try {
       const stop = await publicClient.subscribeEntityEvents({
         onEntityCreated: async (e) => {
@@ -105,7 +107,7 @@ export default function SubscriptionsExample() {
     } catch (error) {
       console.error('❌ Failed to start subscription:', error);
     } finally {
-      setIsLoading(false);
+      setIsStarting(false);
     }
   };
 
@@ -123,7 +125,7 @@ export default function SubscriptionsExample() {
   const createTestEntity = async () => {
     if (!message.trim()) return;
 
-    setIsLoading(true);
+    setIsCreating(true);
     try {
       const { entityKey, txHash } = await walletClient.createEntity({
         payload: stringToPayload(message),
@@ -141,13 +143,13 @@ export default function SubscriptionsExample() {
     } catch (error) {
       console.error('❌ Create failed:', error);
     } finally {
-      setIsLoading(false);
+      setIsCreating(false);
     }
   };
 
   // Extend an entity (for testing extend events)
   const extendEntity = async (entityKey: string) => {
-    setIsLoading(true);
+    setExtendingKeys(prev => new Set([...prev, entityKey]));
     try {
       const { txHash } = await walletClient.extendEntity({
         entityKey: entityKey as `0x${string}`,
@@ -158,7 +160,11 @@ export default function SubscriptionsExample() {
     } catch (error) {
       console.error('❌ Extend failed:', error);
     } finally {
-      setIsLoading(false);
+      setExtendingKeys(prev => {
+        const newSet = new Set(prev);
+        newSet.delete(entityKey);
+        return newSet;
+      });
     }
   };
 
@@ -176,80 +182,76 @@ export default function SubscriptionsExample() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-green-900 to-teal-900 p-8">
+    <div className="min-h-screen bg-gray-50 p-8">
       <div className="max-w-6xl mx-auto">
         <div className="text-center mb-12">
-          <h1 className="text-5xl font-bold text-white mb-4">
-            📡 Arkiv Subscriptions Example
+          <h1 className="text-4xl font-mono font-bold text-gray-900 mb-4">
+            [ ARKIV SUBSCRIPTIONS ]
           </h1>
-          <p className="text-xl text-green-200">
+          <p className="text-lg text-gray-600 font-sans">
             Watch blockchain events happen in real-time with Arkiv subscriptions
           </p>
         </div>
 
         <div className="grid lg:grid-cols-2 gap-8">
           {/* Controls Panel */}
-          <div className="bg-white/10 backdrop-blur-md rounded-2xl p-8 space-y-6">
-            <h2 className="text-2xl font-bold text-white">🎛️ Controls</h2>
+          <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-8 space-y-6">
+            <h2 className="text-xl font-semibold text-gray-900 font-sans">Controls</h2>
             
             {/* Subscription Toggle */}
             <div className="space-y-4">
-              <h3 className="text-lg font-semibold text-white">📡 Live Subscription</h3>
-              <button
-                onClick={isListening ? stopWatching : startWatching}
-                disabled={isLoading}
-                className={`w-full px-6 py-4 rounded-lg font-semibold transition-colors ${
-                  isListening 
-                    ? 'bg-red-600 hover:bg-red-700 text-white' 
-                    : 'bg-green-600 hover:bg-green-700 text-white'
-                } disabled:bg-gray-500`}
-              >
-                {isLoading ? '⏳ Processing...' : 
-                 isListening ? '🛑 Stop Watching' : '📡 Start Watching'}
-              </button>
-              <p className="text-sm text-green-200">
-                {isListening ? '✅ Listening for live events...' : '❌ Not listening'}
-              </p>
+              <div className="flex items-center justify-between p-4 bg-gray-50 rounded-lg border border-gray-200">
+                <span className="text-gray-900 font-semibold font-sans">Entity Subscription</span>
+                <button
+                  onClick={isListening ? stopWatching : startWatching}
+                  disabled={isStarting}
+                  className={`px-6 py-3 rounded-lg font-medium font-sans transition-colors cursor-pointer disabled:cursor-not-allowed ${
+                    isListening
+                      ? 'bg-white border-2 border-red-500 text-red-600 hover:bg-red-500 hover:text-white disabled:bg-gray-100 disabled:border-gray-300 disabled:text-gray-400'
+                      : 'bg-white border-2 border-green-500 text-green-600 hover:bg-green-500 hover:text-white disabled:bg-gray-100 disabled:border-gray-300 disabled:text-gray-400'
+                  }`}
+                >
+                  {isStarting ? 'Starting...' : isListening ? 'Stop Watching' : 'Start Watching'}
+                </button>
+              </div>
             </div>
 
-            {/* Create Test Entity */}
+            {/* Create & Watch */}
             <div className="space-y-4">
-              <h3 className="text-lg font-semibold text-white">✨ Create Test Entity</h3>
               <input
                 type="text"
                 value={message}
                 onChange={(e) => setMessage(e.target.value)}
                 placeholder="Enter test message..."
-                className="w-full p-4 rounded-lg bg-white/20 text-white placeholder-white/50 border border-white/30 focus:outline-none focus:ring-2 focus:ring-green-400"
+                className="w-full p-4 rounded-lg bg-white text-gray-900 placeholder-gray-400 border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
               />
               <button
                 onClick={createTestEntity}
-                disabled={isLoading || !message.trim()}
-                className="w-full px-6 py-4 bg-blue-600 hover:bg-blue-700 disabled:bg-gray-500 text-white rounded-lg font-semibold transition-colors"
+                disabled={isCreating || !message.trim()}
+                className="w-full px-6 py-4 bg-white border-2 border-teal-500 text-teal-600 hover:bg-teal-500 hover:text-white disabled:bg-gray-100 disabled:border-gray-300 disabled:text-gray-400 rounded-lg font-medium font-sans transition-colors cursor-pointer disabled:cursor-not-allowed"
               >
-                {isLoading ? '⏳ Creating...' : '🚀 Create & Watch'}
+                {isCreating ? 'Creating...' : 'Create & Watch'}
               </button>
-            </div>
-
-            {/* Instructions */}
-            <div className="p-4 bg-yellow-900/20 rounded-lg border border-yellow-500/30">
-              <h4 className="font-bold text-yellow-200 mb-2">🎯 How to Use:</h4>
-              <ol className="text-yellow-100 text-sm space-y-1">
-                <li>1. <strong>Start Watching</strong> to begin subscription</li>
-                <li>2. <strong>Create entities</strong> and see them appear live</li>
-                <li>3. <strong>Extend entities</strong> to see extension events</li>
-                <li>4. <strong>Check console</strong> for detailed logs</li>
-              </ol>
+              
+              <div className="p-4 bg-yellow-50 rounded-lg border border-yellow-200">
+                <h3 className="font-semibold text-yellow-800 mb-2 font-sans">How to Use:</h3>
+                <ol className="text-sm text-yellow-700 space-y-1 list-decimal list-inside font-sans">
+                  <li>Start Watching to begin subscription</li>
+                  <li>Create new entities and watch them appear</li>
+                  <li>Extend entities to see TTL events</li>
+                  <li>Check console for detailed logs</li>
+                </ol>
+              </div>
             </div>
           </div>
 
           {/* Live Events Feed */}
-          <div className="bg-white/10 backdrop-blur-md rounded-2xl p-8">
+          <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-8">
             <div className="flex items-center justify-between mb-6">
-              <h2 className="text-2xl font-bold text-white">🔴 Live Events</h2>
+              <h2 className="text-xl font-semibold text-gray-900 font-sans">Live Events</h2>
               <div className="flex items-center space-x-2">
-                <div className={`w-3 h-3 rounded-full ${isListening ? 'bg-green-400' : 'bg-red-400'}`}></div>
-                <span className="text-sm text-white">
+                <div className={`w-3 h-3 rounded-full ${isListening ? 'bg-green-500' : 'bg-red-500'}`}></div>
+                <span className="text-sm text-gray-700 font-sans">
                   {isListening ? 'LIVE' : 'OFFLINE'}
                 </span>
               </div>
@@ -257,11 +259,11 @@ export default function SubscriptionsExample() {
 
             <div className="h-96 overflow-y-auto space-y-3">
               {events.length === 0 ? (
-                <div className="text-center py-8">
-                  <p className="text-white/70">
+                <div className="text-center py-8 bg-gray-50 rounded-lg border border-gray-200">
+                  <p className="text-gray-500 font-sans">
                     {isListening ? 'Waiting for events...' : 'Start watching to see live events'}
                   </p>
-                  <p className="text-white/50 text-sm mt-2">
+                  <p className="text-gray-400 text-sm mt-2 font-sans">
                     Create entities to see them appear here instantly!
                   </p>
                 </div>
@@ -269,24 +271,24 @@ export default function SubscriptionsExample() {
                 events.map((event) => (
                   <div
                     key={event.id}
-                    className={`p-4 rounded-lg border-l-4 animate-fade-in ${
+                    className={`p-4 rounded-lg border-l-4 ${
                       event.type === 'created'
-                        ? 'bg-green-900/30 border-green-400'
-                        : 'bg-yellow-900/30 border-yellow-400'
+                        ? 'bg-green-50 border-green-500'
+                        : 'bg-yellow-50 border-yellow-500'
                     }`}
                   >
                     <div className="flex justify-between items-start mb-2">
-                      <span className={`text-sm font-semibold ${
-                        event.type === 'created' ? 'text-green-300' : 'text-yellow-300'
+                      <span className={`text-sm font-semibold font-sans ${
+                        event.type === 'created' ? 'text-green-700' : 'text-yellow-700'
                       }`}>
-                        {event.type === 'created' ? '✨ ENTITY CREATED' : '🔄 ENTITY EXTENDED'}
+                        {event.type === 'created' ? 'ENTITY CREATED' : 'ENTITY EXTENDED'}
                       </span>
-                      <span className="text-xs text-white/70">
+                      <span className="text-xs text-gray-500 font-sans">
                         {formatTimestamp(event.timestamp)}
                       </span>
                     </div>
                     
-                    <p className="text-white font-mono text-sm mb-2 break-all">
+                    <p className="text-gray-900 font-mono text-sm mb-2 break-all">
                       {event.content}
                     </p>
                     
@@ -295,18 +297,18 @@ export default function SubscriptionsExample() {
                         href={`https://explorer.mendoza.hoodi.arkiv.network/entity/${event.entityKey}`}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="text-xs text-blue-400 hover:text-blue-300 font-mono break-all cursor-pointer underline decoration-dotted hover:decoration-solid transition-colors"
+                        className="text-xs text-blue-600 hover:text-blue-800 font-mono break-all cursor-pointer underline decoration-dotted hover:decoration-solid transition-colors"
                         title="View on Arkiv Explorer"
                       >
-                        🔗 {event.entityKey.substring(0, 20)}...
+                        View on Explorer: {event.entityKey.substring(0, 15)}...
                       </a>
                       {event.type === 'created' && event.attributes.type === 'test_message' && (
                         <button
                           onClick={() => extendEntity(event.entityKey)}
-                          disabled={isLoading}
-                          className="px-3 py-1 bg-yellow-600 hover:bg-yellow-700 disabled:bg-gray-500 text-white rounded text-xs transition-colors"
+                          disabled={extendingKeys.has(event.entityKey)}
+                          className="px-3 py-1 bg-white border-2 border-yellow-500 text-yellow-600 hover:bg-yellow-500 hover:text-white disabled:bg-gray-100 disabled:border-gray-300 disabled:text-gray-400 rounded text-xs font-sans transition-colors cursor-pointer disabled:cursor-not-allowed"
                         >
-                          🔄 Extend
+                          {extendingKeys.has(event.entityKey) ? 'Extending...' : 'Extend'}
                         </button>
                       )}
                     </div>
@@ -318,11 +320,11 @@ export default function SubscriptionsExample() {
         </div>
 
         {/* Technical Details */}
-        <div className="mt-8 p-6 bg-blue-900/20 rounded-lg border border-blue-500/30">
-          <h3 className="text-xl font-bold text-blue-200 mb-3">
-            🔧 Subscription Code:
+        <div className="mt-8 p-6 bg-gray-50 rounded-lg border border-gray-200">
+          <h3 className="text-xl font-semibold text-gray-900 mb-4 font-sans">
+            Subscription Code
           </h3>
-          <pre className="bg-black/30 p-4 rounded text-sm font-mono text-blue-100 overflow-x-auto">
+          <pre className="bg-gray-100 p-4 rounded text-sm font-mono text-gray-900 overflow-x-auto border">
 {`const stop = await publicClient.subscribeEntityEvents({
   onEntityCreated: async (e) => {
     const entity = await publicClient.getEntity(e.entityKey);
@@ -334,18 +336,18 @@ export default function SubscriptionsExample() {
   onError: (err) => console.error('Error:', err)
 });`}
           </pre>
-          <p className="text-blue-200 mt-3">
-            💡 <strong>Real-time blockchain events</strong> - no polling needed!
+          <p className="text-gray-700 mt-3 font-sans">
+            <strong>Real-time blockchain events</strong> - no polling needed!
           </p>
           
-          <div className="mt-4 p-3 bg-blue-900/30 rounded-lg border border-blue-500/30">
-            <p className="text-blue-200 text-sm">
-              📚 <strong>Explore More:</strong> Learn about real-time subscriptions and event streaming in the{' '}
+          <div className="mt-6 p-4 bg-blue-50 rounded-lg border border-blue-200">
+            <p className="text-blue-800 text-sm font-sans">
+              <strong>Explore More:</strong> Learn about real-time subscriptions and event streaming in the{' '}
               <a 
                 href="https://arkiv.network/docs#overview"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-blue-300 hover:text-blue-200 underline decoration-dotted hover:decoration-solid transition-colors"
+                className="text-blue-600 hover:text-blue-800 underline decoration-dotted hover:decoration-solid transition-colors"
               >
                 official Arkiv documentation
               </a>

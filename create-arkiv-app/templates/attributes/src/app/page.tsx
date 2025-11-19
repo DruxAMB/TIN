@@ -31,7 +31,8 @@ export default function AttributesExample() {
     status: '',
     assignee: ''
   });
-  const [isLoading, setIsLoading] = useState(false);
+  const [isCreating, setIsCreating] = useState(false);
+  const [isQuerying, setIsQuerying] = useState(false);
 
   // Initialize Arkiv clients
   const privateKey = process.env.NEXT_PUBLIC_PRIVATE_KEY || process.env.NEXT_PUBLIC_ARKIV_PRIVATE_KEY;
@@ -55,7 +56,7 @@ export default function AttributesExample() {
   const createTask = async () => {
     if (!newTask.title.trim()) return;
 
-    setIsLoading(true);
+    setIsCreating(true);
     try {
       const { entityKey, txHash } = await walletClient.createEntity({
         payload: stringToPayload(`Task: ${newTask.title}`),
@@ -92,13 +93,13 @@ export default function AttributesExample() {
     } catch (error) {
       console.error('❌ Create task failed:', error);
     } finally {
-      setIsLoading(false);
+      setIsCreating(false);
     }
   };
 
   // QUERY with attribute filters
   const queryTasks = async () => {
-    setIsLoading(true);
+    setIsQuerying(true);
     try {
       let query = publicClient.buildQuery().where([eq('type', 'task')]);
 
@@ -148,7 +149,7 @@ export default function AttributesExample() {
     } catch (error) {
       console.error('❌ Query failed:', error);
     } finally {
-      setIsLoading(false);
+      setIsQuerying(false);
     }
   };
 
@@ -165,40 +166,40 @@ export default function AttributesExample() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-indigo-900 to-cyan-900 p-8">
+    <div className="min-h-screen bg-gray-50 p-8">
       <div className="max-w-7xl mx-auto">
         <div className="text-center mb-12">
-          <h1 className="text-5xl font-bold text-white mb-4">
-            🏷️ Arkiv Attributes Example
+          <h1 className="text-4xl font-mono font-bold text-gray-900 mb-4">
+            [ ARKIV ATTRIBUTES ]
           </h1>
-          <p className="text-xl text-indigo-200">
+          <p className="text-lg text-gray-600 font-sans">
             Master complex metadata and advanced filtering with Arkiv attributes
           </p>
         </div>
 
         <div className="grid lg:grid-cols-3 gap-8">
           {/* Create Task Form */}
-          <div className="bg-white/10 backdrop-blur-md rounded-2xl p-6 space-y-6">
-            <h2 className="text-2xl font-bold text-white">📝 Create Task</h2>
+          <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6 space-y-6">
+            <h2 className="text-xl font-semibold text-gray-900 font-sans">Create Task</h2>
             
             <div className="space-y-4">
               <div>
-                <label className="block text-sm font-medium text-white mb-2">Title</label>
+                <label className="block text-sm font-medium text-gray-700 mb-2 font-sans">Title</label>
                 <input
                   type="text"
                   value={newTask.title}
                   onChange={(e) => setNewTask(prev => ({ ...prev, title: e.target.value }))}
                   placeholder="Enter task title..."
-                  className="w-full p-3 rounded-lg bg-white/20 text-white placeholder-white/50 border border-white/30 focus:outline-none focus:ring-2 focus:ring-indigo-400"
+                  className="w-full p-3 rounded-lg bg-white text-gray-900 placeholder-gray-400 border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
                 />
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-white mb-2">Priority</label>
+                <label className="block text-sm font-medium text-gray-700 mb-2 font-sans">Priority</label>
                 <select
                   value={newTask.priority}
                   onChange={(e) => setNewTask(prev => ({ ...prev, priority: parseInt(e.target.value) }))}
-                  className="w-full p-3 rounded-lg bg-white/20 text-white border border-white/30 focus:outline-none focus:ring-2 focus:ring-indigo-400"
+                  className="w-full p-3 rounded-lg bg-white text-gray-900 border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
                 >
                   <option value={1}>1 - Low</option>
                   <option value={2}>2 - Low-Medium</option>
@@ -209,71 +210,71 @@ export default function AttributesExample() {
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-white mb-2">Category</label>
+                <label className="block text-sm font-medium text-gray-700 mb-2 font-sans">Category</label>
                 <select
                   value={newTask.category}
                   onChange={(e) => setNewTask(prev => ({ ...prev, category: e.target.value }))}
-                  className="w-full p-3 rounded-lg bg-white/20 text-white border border-white/30 focus:outline-none focus:ring-2 focus:ring-indigo-400"
+                  className="w-full p-3 rounded-lg bg-white text-gray-900 border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
                 >
-                  <option value="feature">🚀 Feature</option>
-                  <option value="bug">🐛 Bug</option>
-                  <option value="docs">📚 Documentation</option>
-                  <option value="test">🧪 Testing</option>
-                  <option value="refactor">🔧 Refactor</option>
+                  <option value="feature">Feature</option>
+                  <option value="bug">Bug</option>
+                  <option value="docs">Documentation</option>
+                  <option value="test">Testing</option>
+                  <option value="refactor">Refactor</option>
                 </select>
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-white mb-2">Assignee</label>
+                <label className="block text-sm font-medium text-gray-700 mb-2 font-sans">Assignee</label>
                 <select
                   value={newTask.assignee}
                   onChange={(e) => setNewTask(prev => ({ ...prev, assignee: e.target.value }))}
-                  className="w-full p-3 rounded-lg bg-white/20 text-white border border-white/30 focus:outline-none focus:ring-2 focus:ring-indigo-400"
+                  className="w-full p-3 rounded-lg bg-white text-gray-900 border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
                 >
-                  <option value="john">👨‍💻 John</option>
-                  <option value="sarah">👩‍💻 Sarah</option>
-                  <option value="mike">👨‍💻 Mike</option>
-                  <option value="lisa">👩‍💻 Lisa</option>
+                  <option value="john">John</option>
+                  <option value="sarah">Sarah</option>
+                  <option value="mike">Mike</option>
+                  <option value="lisa">Lisa</option>
                 </select>
               </div>
 
               <button
                 onClick={createTask}
-                disabled={isLoading || !newTask.title.trim()}
-                className="w-full px-6 py-4 bg-indigo-600 hover:bg-indigo-700 disabled:bg-gray-500 text-white rounded-lg font-semibold transition-colors"
+                disabled={isCreating || !newTask.title.trim()}
+                className="w-full px-6 py-4 bg-white border-2 border-indigo-500 text-indigo-600 hover:bg-indigo-500 hover:text-white disabled:bg-gray-100 disabled:border-gray-300 disabled:text-gray-400 rounded-lg font-medium font-sans transition-colors cursor-pointer disabled:cursor-not-allowed"
               >
-                {isLoading ? '⏳ Creating...' : '✨ Create Task'}
+                {isCreating ? 'Creating...' : 'Create Task'}
               </button>
             </div>
           </div>
 
           {/* Query Filters */}
-          <div className="bg-white/10 backdrop-blur-md rounded-2xl p-6 space-y-6">
-            <h2 className="text-2xl font-bold text-white">🔍 Query Filters</h2>
+          <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6 space-y-6">
+            <h2 className="text-xl font-semibold text-gray-900 font-sans">Query Filters</h2>
             
             <div className="space-y-4">
               <div>
-                <label className="block text-sm font-medium text-white mb-2">Category</label>
+                <label className="block text-sm font-medium text-gray-700 mb-2 font-sans">Category</label>
                 <select
                   value={filters.category}
                   onChange={(e) => setFilters(prev => ({ ...prev, category: e.target.value }))}
-                  className="w-full p-3 rounded-lg bg-white/20 text-white border border-white/30 focus:outline-none focus:ring-2 focus:ring-cyan-400"
+                  className="w-full p-3 rounded-lg bg-white text-gray-900 border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
                 >
                   <option value="">All Categories</option>
-                  <option value="feature">🚀 Feature</option>
-                  <option value="bug">🐛 Bug</option>
-                  <option value="docs">📚 Documentation</option>
-                  <option value="test">🧪 Testing</option>
-                  <option value="refactor">🔧 Refactor</option>
+                  <option value="feature">Feature</option>
+                  <option value="bug">Bug</option>
+                  <option value="docs">Documentation</option>
+                  <option value="test">Testing</option>
+                  <option value="refactor">Refactor</option>
                 </select>
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-white mb-2">Priority</label>
+                <label className="block text-sm font-medium text-gray-700 mb-2 font-sans">Priority</label>
                 <select
                   value={filters.priority}
                   onChange={(e) => setFilters(prev => ({ ...prev, priority: e.target.value }))}
-                  className="w-full p-3 rounded-lg bg-white/20 text-white border border-white/30 focus:outline-none focus:ring-2 focus:ring-cyan-400"
+                  className="w-full p-3 rounded-lg bg-white text-gray-900 border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
                 >
                   <option value="">All Priorities</option>
                   <option value="high">High (4-5)</option>
@@ -283,77 +284,81 @@ export default function AttributesExample() {
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-white mb-2">Status</label>
+                <label className="block text-sm font-medium text-gray-700 mb-2 font-sans">Status</label>
                 <select
                   value={filters.status}
                   onChange={(e) => setFilters(prev => ({ ...prev, status: e.target.value }))}
-                  className="w-full p-3 rounded-lg bg-white/20 text-white border border-white/30 focus:outline-none focus:ring-2 focus:ring-cyan-400"
+                  className="w-full p-3 rounded-lg bg-white text-gray-900 border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
                 >
                   <option value="">All Statuses</option>
-                  <option value="open">📭 Open</option>
-                  <option value="in-progress">⚡ In Progress</option>
-                  <option value="completed">✅ Completed</option>
+                  <option value="open">Open</option>
+                  <option value="in-progress">In Progress</option>
+                  <option value="completed">Completed</option>
                 </select>
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-white mb-2">Assignee</label>
+                <label className="block text-sm font-medium text-gray-700 mb-2 font-sans">Assignee</label>
                 <select
                   value={filters.assignee}
                   onChange={(e) => setFilters(prev => ({ ...prev, assignee: e.target.value }))}
-                  className="w-full p-3 rounded-lg bg-white/20 text-white border border-white/30 focus:outline-none focus:ring-2 focus:ring-cyan-400"
+                  className="w-full p-3 rounded-lg bg-white text-gray-900 border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
                 >
                   <option value="">All Assignees</option>
-                  <option value="john">👨‍💻 John</option>
-                  <option value="sarah">👩‍💻 Sarah</option>
-                  <option value="mike">👨‍💻 Mike</option>
-                  <option value="lisa">👩‍💻 Lisa</option>
+                  <option value="john">John</option>
+                  <option value="sarah">Sarah</option>
+                  <option value="mike">Mike</option>
+                  <option value="lisa">Lisa</option>
                 </select>
               </div>
 
               <button
                 onClick={queryTasks}
-                disabled={isLoading}
-                className="w-full px-6 py-4 bg-cyan-600 hover:bg-cyan-700 disabled:bg-gray-500 text-white rounded-lg font-semibold transition-colors"
+                disabled={isQuerying}
+                className="w-full px-6 py-4 bg-white border-2 border-cyan-500 text-cyan-600 hover:bg-cyan-500 hover:text-white disabled:bg-gray-100 disabled:border-gray-300 disabled:text-gray-400 rounded-lg font-medium font-sans transition-colors cursor-pointer disabled:cursor-not-allowed"
               >
-                {isLoading ? '⏳ Querying...' : '🔍 Query Tasks'}
+                {isQuerying ? 'Querying...' : 'Query Tasks'}
               </button>
             </div>
           </div>
 
           {/* Results */}
-          <div className="bg-white/10 backdrop-blur-md rounded-2xl p-6">
+          <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
             <div className="flex justify-between items-center mb-6">
-              <h2 className="text-2xl font-bold text-white">📋 Tasks ({tasks.length})</h2>
+              <h2 className="text-xl font-semibold text-gray-900 font-sans">Tasks ({tasks.length})</h2>
             </div>
 
             <div className="space-y-4 max-h-96 overflow-y-auto">
               {tasks.length === 0 ? (
-                <div className="text-center py-8 text-white/70">
-                  No tasks found. Create some tasks and query them!
+                <div className="text-center py-8 text-gray-500 bg-gray-50 rounded-lg border border-gray-200">
+                  <p className="font-sans">No tasks found. Create some tasks and query them!</p>
                 </div>
               ) : (
                 tasks.map((task) => (
                   <div
                     key={task.entityKey}
-                    className="p-4 bg-white/10 rounded-lg border border-white/20 space-y-3"
+                    className="p-4 bg-gray-50 rounded-lg border border-gray-200 space-y-3"
                   >
                     <div className="flex justify-between items-start">
-                      <h3 className="font-semibold text-white">{task.title}</h3>
-                      <span className={`px-2 py-1 rounded text-xs font-bold ${getPriorityColor(task.priority)}`}>
+                      <h3 className="font-semibold text-gray-900 font-sans">{task.title}</h3>
+                      <span className={`px-2 py-1 rounded text-xs font-bold font-mono ${
+                        task.priority >= 4 ? 'bg-red-100 text-red-600' :
+                        task.priority === 3 ? 'bg-yellow-100 text-yellow-600' :
+                        'bg-green-100 text-green-600'
+                      }`}>
                         {getPriorityLabel(task.priority)}
                       </span>
                     </div>
 
                     <div className="flex flex-wrap gap-2 text-xs">
-                      <span className="px-2 py-1 bg-blue-900/50 text-blue-200 rounded">
-                        📂 {task.category}
+                      <span className="px-2 py-1 bg-blue-100 text-blue-600 rounded font-sans">
+                        {task.category}
                       </span>
-                      <span className="px-2 py-1 bg-purple-900/50 text-purple-200 rounded">
-                        👤 {task.assignee}
+                      <span className="px-2 py-1 bg-purple-100 text-purple-600 rounded font-sans">
+                        {task.assignee}
                       </span>
-                      <span className="px-2 py-1 bg-green-900/50 text-green-200 rounded">
-                        📌 {task.status}
+                      <span className="px-2 py-1 bg-green-100 text-green-600 rounded font-sans">
+                        {task.status}
                       </span>
                     </div>
 
@@ -361,10 +366,10 @@ export default function AttributesExample() {
                       href={`https://explorer.mendoza.hoodi.arkiv.network/entity/${task.entityKey}`}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="text-xs font-mono text-blue-400 hover:text-blue-300 break-all cursor-pointer underline decoration-dotted hover:decoration-solid transition-colors"
+                      className="text-xs text-blue-600 hover:text-blue-800 font-mono break-all cursor-pointer underline decoration-dotted hover:decoration-solid transition-colors"
                       title="View on Arkiv Explorer"
                     >
-                      🔗 {task.entityKey.substring(0, 30)}...
+                      View on Explorer: {task.entityKey.substring(0, 20)}...
                     </a>
                   </div>
                 ))
@@ -374,11 +379,11 @@ export default function AttributesExample() {
         </div>
 
         {/* Query Example */}
-        <div className="mt-8 p-6 bg-purple-900/20 rounded-lg border border-purple-500/30">
-          <h3 className="text-xl font-bold text-purple-200 mb-3">
-            🎯 Attribute Query Magic:
+        <div className="mt-8 p-6 bg-gray-50 rounded-lg border border-gray-200">
+          <h3 className="text-xl font-semibold text-gray-900 mb-4 font-sans">
+            Attribute Query Magic
           </h3>
-          <pre className="bg-black/30 p-4 rounded text-sm font-mono text-purple-100 overflow-x-auto">
+          <pre className="bg-gray-100 p-4 rounded text-sm font-mono text-gray-900 overflow-x-auto border">
 {`// Complex multi-attribute query
 const results = await publicClient.buildQuery()
   .where([
@@ -390,18 +395,18 @@ const results = await publicClient.buildQuery()
   .withAttributes(true)
   .fetch();`}
           </pre>
-          <p className="text-purple-200 mt-3">
-            💡 <strong>Key insight:</strong> Attributes make your entities queryable like a database!
+          <p className="text-gray-700 mt-3 font-sans">
+            <strong>Key insight:</strong> Attributes make your entities queryable like a database!
           </p>
           
-          <div className="mt-4 p-3 bg-blue-900/30 rounded-lg border border-blue-500/30">
-            <p className="text-blue-200 text-sm">
-              📚 <strong>Explore More:</strong> Learn about rich attributes, metadata, and complex filtering in the{' '}
+          <div className="mt-6 p-4 bg-blue-50 rounded-lg border border-blue-200">
+            <p className="text-blue-800 text-sm font-sans">
+              <strong>Explore More:</strong> Learn about rich attributes, metadata, and complex filtering in the{' '}
               <a 
                 href="https://arkiv.network/docs#overview"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-blue-300 hover:text-blue-200 underline decoration-dotted hover:decoration-solid transition-colors"
+                className="text-blue-600 hover:text-blue-800 underline decoration-dotted hover:decoration-solid transition-colors"
               >
                 official Arkiv documentation
               </a>

@@ -174,21 +174,21 @@ export default function QueriesExample() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-emerald-900 to-teal-900 p-8">
+    <div className="min-h-screen bg-gray-50 p-8">
       <div className="max-w-7xl mx-auto">
         <div className="text-center mb-12">
-          <h1 className="text-5xl font-bold text-white mb-4">
-            � Arkiv Queries Example
+          <h1 className="text-4xl font-mono font-bold text-gray-900 mb-4">
+            [ ARKIV QUERIES ]
           </h1>
-          <p className="text-xl text-emerald-200">
+          <p className="text-lg text-gray-600 font-sans">
             Master advanced queries with a real-time voting board system
           </p>
         </div>
 
         <div className="grid lg:grid-cols-3 gap-8">
           {/* Create Proposal */}
-          <div className="bg-white/10 backdrop-blur-md rounded-2xl p-6 space-y-6">
-            <h2 className="text-2xl font-bold text-white">📝 Create Proposal</h2>
+          <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6 space-y-6">
+            <h2 className="text-xl font-semibold text-gray-900 font-sans">Create Proposal</h2>
             
             <div className="space-y-4">
               <input
@@ -196,43 +196,43 @@ export default function QueriesExample() {
                 value={proposalTitle}
                 onChange={(e) => setProposalTitle(e.target.value)}
                 placeholder="Enter proposal title..."
-                className="w-full p-4 rounded-lg bg-white/20 text-white placeholder-white/50 border border-white/30 focus:outline-none focus:ring-2 focus:ring-emerald-400"
+                className="w-full p-4 rounded-lg bg-white text-gray-900 placeholder-gray-400 border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
               />
               <button
                 onClick={createProposal}
                 disabled={isLoading || !proposalTitle.trim()}
-                className="w-full px-6 py-4 bg-emerald-600 hover:bg-emerald-700 disabled:bg-gray-500 text-white rounded-lg font-semibold transition-colors"
+                className="w-full px-6 py-4 bg-white border-2 border-emerald-500 text-emerald-600 hover:bg-emerald-500 hover:text-white disabled:bg-gray-100 disabled:border-gray-300 disabled:text-gray-400 rounded-lg font-medium font-sans transition-colors cursor-pointer disabled:cursor-not-allowed"
               >
-                {isLoading ? '⏳ Creating...' : '✨ Create Proposal'}
+                {isLoading ? 'Creating...' : 'Create Proposal'}
               </button>
             </div>
 
             {/* Proposals List */}
             <div className="space-y-3">
-              <h3 className="text-lg font-semibold text-white">📋 Proposals ({proposals.length})</h3>
+              <h3 className="text-lg font-semibold text-gray-900 font-sans">Proposals ({proposals.length})</h3>
               {proposals.length === 0 ? (
-                <p className="text-white/70 text-sm">No proposals yet. Create one above!</p>
+                <p className="text-gray-500 text-sm font-sans">No proposals yet. Create one above!</p>
               ) : (
                 proposals.map((proposal) => (
                   <div
                     key={proposal.entityKey}
-                    className={`p-3 rounded-lg border cursor-pointer transition-colors ${
+                    className={`p-3 rounded-b-2xl border-b-4 cursor-pointer transition-colors ${
                       selectedProposal === proposal.entityKey
-                        ? 'bg-emerald-900/50 border-emerald-400'
-                        : 'bg-white/10 border-white/20 hover:bg-white/20'
+                        ? 'bg-emerald-50 border-emerald-400'
+                        : 'bg-gray-50 border-gray-200 hover:bg-gray-100'
                     }`}
                     onClick={() => setSelectedProposal(proposal.entityKey)}
                   >
-                    <h4 className="font-semibold text-white">{proposal.title}</h4>
+                    <h4 className="font-semibold text-gray-900 font-sans">{proposal.title}</h4>
                     <a 
                       href={`https://explorer.mendoza.hoodi.arkiv.network/entity/${proposal.entityKey}`}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="text-xs text-blue-400 hover:text-blue-300 font-mono break-all cursor-pointer underline decoration-dotted hover:decoration-solid transition-colors"
+                      className="text-xs text-blue-600 hover:text-blue-800 font-mono break-all cursor-pointer underline decoration-dotted hover:decoration-solid transition-colors"
                       title="View on Arkiv Explorer"
                       onClick={(e) => e.stopPropagation()}
                     >
-                      🔗 {proposal.entityKey.substring(0, 30)}...
+                      View on Explorer: {proposal.entityKey.substring(0, 20)}...
                     </a>
                   </div>
                 ))
@@ -241,14 +241,14 @@ export default function QueriesExample() {
           </div>
 
           {/* Voting */}
-          <div className="bg-white/10 backdrop-blur-md rounded-2xl p-6 space-y-6">
-            <h2 className="text-2xl font-bold text-white">🗳️ Cast Vote</h2>
+          <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6 space-y-6">
+            <h2 className="text-xl font-semibold text-gray-900 font-sans">Cast Vote</h2>
             
             {!selectedProposal ? (
-              <p className="text-white/70">Select a proposal to vote on</p>
+              <p className="text-gray-500 font-sans">Select a proposal to vote on</p>
             ) : (
               <div className="space-y-4">
-                <p className="text-white">
+                <p className="text-gray-900 font-sans">
                   Voting on: <strong>{proposals.find(p => p.entityKey === selectedProposal)?.title}</strong>
                 </p>
                 
@@ -256,60 +256,60 @@ export default function QueriesExample() {
                   <button
                     onClick={() => castVote('yes')}
                     disabled={isLoading}
-                    className="px-6 py-4 bg-green-600 hover:bg-green-700 disabled:bg-gray-500 text-white rounded-lg font-semibold transition-colors"
+                    className="px-6 py-4 bg-white border-2 border-green-500 text-green-600 hover:bg-green-500 hover:text-white disabled:bg-gray-100 disabled:border-gray-300 disabled:text-gray-400 rounded-lg font-medium font-sans transition-colors cursor-pointer disabled:cursor-not-allowed"
                   >
-                    {isLoading ? '⏳' : '✅ YES'}
+                    {isLoading ? 'Voting...' : 'YES'}
                   </button>
                   <button
                     onClick={() => castVote('no')}
                     disabled={isLoading}
-                    className="px-6 py-4 bg-red-600 hover:bg-red-700 disabled:bg-gray-500 text-white rounded-lg font-semibold transition-colors"
+                    className="px-6 py-4 bg-white border-2 border-red-500 text-red-600 hover:bg-red-500 hover:text-white disabled:bg-gray-100 disabled:border-gray-300 disabled:text-gray-400 rounded-lg font-medium font-sans transition-colors cursor-pointer disabled:cursor-not-allowed"
                   >
-                    {isLoading ? '⏳' : '❌ NO'}
+                    {isLoading ? 'Voting...' : 'NO'}
                   </button>
                 </div>
 
                 <button
                   onClick={queryVotes}
                   disabled={isLoading}
-                  className="w-full px-6 py-4 bg-teal-600 hover:bg-teal-700 disabled:bg-gray-500 text-white rounded-lg font-semibold transition-colors"
+                  className="w-full px-6 py-4 bg-white border-2 border-teal-500 text-teal-600 hover:bg-teal-500 hover:text-white disabled:bg-gray-100 disabled:border-gray-300 disabled:text-gray-400 rounded-lg font-medium font-sans transition-colors cursor-pointer disabled:cursor-not-allowed"
                 >
-                  {isLoading ? '⏳ Querying...' : '🔍 Query All Votes'}
+                  {isLoading ? 'Querying...' : 'Query All Votes'}
                 </button>
               </div>
             )}
           </div>
 
           {/* Results */}
-          <div className="bg-white/10 backdrop-blur-md rounded-2xl p-6 space-y-6">
-            <h2 className="text-2xl font-bold text-white">📊 Live Results</h2>
+          <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6 space-y-6">
+            <h2 className="text-xl font-semibold text-gray-900 font-sans">Live Results</h2>
             
             {selectedProposal ? (
               <div className="space-y-4">
                 {/* Vote Tally */}
-                <div className="p-4 bg-black/20 rounded-lg">
-                  <h3 className="text-lg font-semibold text-white mb-3">Vote Tally</h3>
+                <div className="p-4 bg-gray-50 rounded-lg border border-gray-200">
+                  <h3 className="text-lg font-semibold text-gray-900 mb-3 font-sans">Vote Tally</h3>
                   <div className="space-y-2">
                     <div className="flex justify-between items-center">
-                      <span className="text-green-300">✅ YES</span>
-                      <span className="text-green-300 font-bold">{tallies.yes}</span>
+                      <span className="text-green-600 font-sans">YES</span>
+                      <span className="text-green-600 font-bold font-mono">{tallies.yes}</span>
                     </div>
                     <div className="flex justify-between items-center">
-                      <span className="text-red-300">❌ NO</span>
-                      <span className="text-red-300 font-bold">{tallies.no}</span>
+                      <span className="text-red-600 font-sans">NO</span>
+                      <span className="text-red-600 font-bold font-mono">{tallies.no}</span>
                     </div>
-                    <div className="border-t border-white/20 pt-2 flex justify-between items-center">
-                      <span className="text-white">Total Votes</span>
-                      <span className="text-white font-bold">{tallies.yes + tallies.no}</span>
+                    <div className="border-t border-gray-300 pt-2 flex justify-between items-center">
+                      <span className="text-gray-900 font-sans">Total Votes</span>
+                      <span className="text-gray-900 font-bold font-mono">{tallies.yes + tallies.no}</span>
                     </div>
                   </div>
                 </div>
 
                 {/* Recent Votes */}
                 <div className="space-y-3 max-h-64 overflow-y-auto">
-                  <h3 className="text-lg font-semibold text-white">Recent Votes</h3>
+                  <h3 className="text-lg font-semibold text-gray-900 font-sans">Recent Votes</h3>
                   {votes.length === 0 ? (
-                    <p className="text-white/70 text-sm">No votes yet. Cast a vote above!</p>
+                    <p className="text-gray-500 text-sm font-sans">No votes yet. Cast a vote above!</p>
                   ) : (
                     votes
                       .filter(vote => vote.proposalKey === selectedProposal)
@@ -318,17 +318,17 @@ export default function QueriesExample() {
                       .map((vote) => (
                         <div
                           key={vote.entityKey}
-                          className={`p-3 rounded-lg ${
-                            vote.choice === 'yes' ? 'bg-green-900/30' : 'bg-red-900/30'
+                          className={`p-3 rounded-lg border ${
+                            vote.choice === 'yes' ? 'bg-green-50 border-green-200' : 'bg-red-50 border-red-200'
                           }`}
                         >
                           <div className="flex justify-between items-center">
-                            <span className={`font-semibold ${
-                              vote.choice === 'yes' ? 'text-green-300' : 'text-red-300'
+                            <span className={`font-semibold font-sans ${
+                              vote.choice === 'yes' ? 'text-green-600' : 'text-red-600'
                             }`}>
-                              {vote.choice === 'yes' ? '✅ YES' : '❌ NO'}
+                              {vote.choice === 'yes' ? 'YES' : 'NO'}
                             </span>
-                            <span className="text-xs text-white/70">
+                            <span className="text-xs text-gray-500 font-sans">
                               {new Date(vote.timestamp).toLocaleTimeString()}
                             </span>
                           </div>
@@ -336,10 +336,10 @@ export default function QueriesExample() {
                             href={`https://explorer.mendoza.hoodi.arkiv.network/entity/${vote.entityKey}`}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="text-xs text-blue-400 hover:text-blue-300 font-mono break-all cursor-pointer underline decoration-dotted hover:decoration-solid transition-colors"
+                            className="text-xs text-blue-600 hover:text-blue-800 font-mono break-all cursor-pointer underline decoration-dotted hover:decoration-solid transition-colors"
                             title="View on Arkiv Explorer"
                           >
-                            🔗 {vote.entityKey.substring(0, 30)}...
+                            View on Explorer: {vote.entityKey.substring(0, 20)}...
                           </a>
                         </div>
                       ))
@@ -347,17 +347,17 @@ export default function QueriesExample() {
                 </div>
               </div>
             ) : (
-              <p className="text-white/70">Select a proposal to see results</p>
+              <p className="text-gray-500 font-sans">Select a proposal to see results</p>
             )}
           </div>
         </div>
 
         {/* Query Example */}
-        <div className="mt-8 p-6 bg-cyan-900/20 rounded-lg border border-cyan-500/30">
-          <h3 className="text-xl font-bold text-cyan-200 mb-3">
-            🎯 Advanced Query Magic:
+        <div className="mt-8 p-6 bg-gray-50 rounded-lg border border-gray-200">
+          <h3 className="text-xl font-semibold text-gray-900 mb-4 font-sans">
+            Advanced Query Magic
           </h3>
-          <pre className="bg-black/30 p-4 rounded text-sm font-mono text-cyan-100 overflow-x-auto">
+          <pre className="bg-gray-100 p-4 rounded text-sm font-mono text-gray-900 overflow-x-auto border">
 {`// Query votes with complex filters
 const yesVotes = await publicClient.buildQuery()
   .where([
@@ -377,18 +377,18 @@ const noVotes = await publicClient.buildQuery()
   .withAttributes(true)
   .fetch();`}
           </pre>
-          <p className="text-cyan-200 mt-3">
-            💡 <strong>Key insight:</strong> Complex queries enable real-time vote tallying without centralized databases!
+          <p className="text-gray-700 mt-3 font-sans">
+            <strong>Key insight:</strong> Complex queries enable real-time vote tallying without centralized databases!
           </p>
           
-          <div className="mt-4 p-3 bg-blue-900/30 rounded-lg border border-blue-500/30">
-            <p className="text-blue-200 text-sm">
-              📚 <strong>Explore More:</strong> Learn about advanced queries, filtering, and data retrieval in the{' '}
+          <div className="mt-6 p-4 bg-blue-50 rounded-lg border border-blue-200">
+            <p className="text-blue-800 text-sm font-sans">
+              <strong>Explore More:</strong> Learn about advanced queries, filtering, and data retrieval in the{' '}
               <a 
                 href="https://arkiv.network/docs#overview"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-blue-300 hover:text-blue-200 underline decoration-dotted hover:decoration-solid transition-colors"
+                className="text-blue-600 hover:text-blue-800 underline decoration-dotted hover:decoration-solid transition-colors"
               >
                 official Arkiv documentation
               </a>

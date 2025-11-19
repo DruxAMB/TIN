@@ -74,22 +74,22 @@ export default function CRUDExample() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-900 to-purple-900 p-8">
-      <div className="max-w-4xl mx-auto">
+    <div className="min-h-screen bg-gray-50 p-8">
+      <div className="max-w-6xl mx-auto">
         <div className="text-center mb-12">
-          <h1 className="text-5xl font-bold text-white mb-4">
-            🔄 Arkiv CRUD Example
+          <h1 className="text-4xl font-mono font-bold text-gray-900 mb-4">
+            [ ARKIV CRUD ]
           </h1>
-          <p className="text-xl text-blue-200">
+          <p className="text-lg text-gray-600 font-sans">
             Learn basic Create and Read operations with Arkiv blockchain
           </p>
         </div>
 
-        <div className="bg-white/10 backdrop-blur-md rounded-2xl p-8 space-y-8">
+        <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-8 space-y-8">
           {/* CREATE Section */}
-          <div className="space-y-4">
-            <h2 className="text-2xl font-bold text-white flex items-center">
-              📝 CREATE - Store Data
+          <div className="space-y-6">
+            <h2 className="text-xl font-semibold text-gray-900 font-sans">
+              CREATE - Store Data
             </h2>
             <div className="flex gap-4">
               <input
@@ -97,52 +97,52 @@ export default function CRUDExample() {
                 value={message}
                 onChange={(e) => setMessage(e.target.value)}
                 placeholder="Enter your message..."
-                className="flex-1 p-4 rounded-lg bg-white/20 text-white placeholder-white/50 border border-white/30 focus:outline-none focus:ring-2 focus:ring-blue-400"
+                className="flex-1 p-4 rounded-lg bg-white text-gray-900 placeholder-gray-400 border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
               />
               <button
                 onClick={createEntity}
                 disabled={isLoading || !message.trim()}
-                className="px-8 py-4 bg-blue-600 hover:bg-blue-700 disabled:bg-gray-500 text-white rounded-lg font-semibold transition-colors"
+                className="px-6 py-3 bg-white border-2 border-blue-500 text-blue-600 hover:bg-blue-500 hover:text-white disabled:bg-gray-100 disabled:border-gray-300 disabled:text-gray-400 rounded-lg font-medium font-sans transition-colors cursor-pointer disabled:cursor-not-allowed"
               >
-                {isLoading ? '⏳ Creating...' : '✨ Create Entity'}
+                {isLoading ? 'Creating...' : 'Create Entity'}
               </button>
             </div>
             {entityKey && (
-              <div className="p-4 bg-green-900/30 rounded-lg border border-green-500/30">
-                <p className="text-green-200">
-                  ✅ <strong>Entity Created!</strong>
+              <div className="p-4 bg-green-50 rounded-lg border border-green-200">
+                <p className="text-green-800 font-sans mb-2">
+                  <strong>Entity Created!</strong>
                 </p>
                 <a 
                   href={`https://explorer.mendoza.hoodi.arkiv.network/entity/${entityKey}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-sm font-mono text-green-300 hover:text-green-200 break-all cursor-pointer underline decoration-dotted hover:decoration-solid transition-colors"
+                  className="text-sm font-mono text-blue-600 hover:text-blue-800 break-all cursor-pointer underline decoration-dotted hover:decoration-solid transition-colors"
                   title="View on Arkiv Explorer"
                 >
-                  🔗 Key: {entityKey}
+                  View on Explorer: {entityKey}
                 </a>
               </div>
             )}
           </div>
 
           {/* READ Section */}
-          <div className="space-y-4">
-            <h2 className="text-2xl font-bold text-white flex items-center">
-              📖 READ - Retrieve Data
+          <div className="space-y-6">
+            <h2 className="text-xl font-semibold text-gray-900 font-sans">
+              READ - Retrieve Data
             </h2>
             <button
               onClick={readEntity}
               disabled={isLoading || !entityKey}
-              className="px-8 py-4 bg-purple-600 hover:bg-purple-700 disabled:bg-gray-500 text-white rounded-lg font-semibold transition-colors"
+              className="px-6 py-3 bg-white border-2 border-purple-500 text-purple-600 hover:bg-purple-500 hover:text-white disabled:bg-gray-100 disabled:border-gray-300 disabled:text-gray-400 rounded-lg font-medium font-sans transition-colors cursor-pointer disabled:cursor-not-allowed"
             >
-              {isLoading ? '⏳ Reading...' : '🔍 Read Entity'}
+              {isLoading ? 'Reading...' : 'Read Entity'}
             </button>
             {retrievedData && (
-              <div className="p-4 bg-purple-900/30 rounded-lg border border-purple-500/30">
-                <p className="text-purple-200">
-                  📖 <strong>Retrieved Data:</strong>
+              <div className="p-4 bg-purple-50 rounded-lg border border-purple-200">
+                <p className="text-purple-800 font-sans mb-3">
+                  <strong>Retrieved Data:</strong>
                 </p>
-                <p className="text-white bg-black/30 p-3 rounded font-mono">
+                <p className="text-gray-900 bg-gray-100 p-3 rounded font-mono border">
                   "{retrievedData}"
                 </p>
               </div>
@@ -150,24 +150,33 @@ export default function CRUDExample() {
           </div>
 
           {/* Instructions */}
-          <div className="mt-12 p-6 bg-yellow-900/20 rounded-lg border border-yellow-500/30">
-            <h3 className="text-xl font-bold text-yellow-200 mb-3">
-              🎯 How it Works:
+          <div className="mt-8 p-6 bg-gray-50 rounded-lg border border-gray-200">
+            <h3 className="text-xl font-semibold text-gray-900 mb-4 font-sans">
+              How it Works
             </h3>
-            <ol className="text-yellow-100 space-y-2">
-              <li><strong>1. CREATE:</strong> Store your message on Arkiv blockchain</li>
-              <li><strong>2. READ:</strong> Retrieve the stored data using the entity key</li>
-              <li><strong>3. EXPLORE:</strong> Click the entity key to view on Arkiv Explorer</li>
+            <ol className="text-gray-700 space-y-3 font-sans">
+              <li className="flex items-start">
+                <span className="font-mono text-blue-600 mr-3">1.</span>
+                <span><strong>CREATE:</strong> Store your message on Arkiv blockchain</span>
+              </li>
+              <li className="flex items-start">
+                <span className="font-mono text-blue-600 mr-3">2.</span>
+                <span><strong>READ:</strong> Retrieve the stored data using the entity key</span>
+              </li>
+              <li className="flex items-start">
+                <span className="font-mono text-blue-600 mr-3">3.</span>
+                <span><strong>EXPLORE:</strong> Click the entity key to view on Arkiv Explorer</span>
+              </li>
             </ol>
             
-            <div className="mt-4 p-3 bg-blue-900/30 rounded-lg border border-blue-500/30">
-              <p className="text-blue-200 text-sm">
-                📚 <strong>Explore More:</strong> Learn about CRUD operations and entity management in the{' '}
+            <div className="mt-6 p-4 bg-blue-50 rounded-lg border border-blue-200">
+              <p className="text-blue-800 text-sm font-sans">
+                <strong>Explore More:</strong> Learn about CRUD operations and entity management in the{' '}
                 <a 
                   href="https://arkiv.network/docs#overview"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-blue-300 hover:text-blue-200 underline decoration-dotted hover:decoration-solid transition-colors"
+                  className="text-blue-600 hover:text-blue-800 underline decoration-dotted hover:decoration-solid transition-colors"
                 >
                   official Arkiv documentation
                 </a>
