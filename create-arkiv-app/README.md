@@ -1,33 +1,35 @@
-# 🧠 create-arkiv-app
+# 🚀 create-arkiv-app
 
-**The fastest way to build collaborative AI applications with Arkiv blockchain**
+**The fastest way to build blockchain applications with Arkiv**
 
-Create production-ready AI agents with persistent, collaborative memory in seconds.
+Create production-ready apps demonstrating Arkiv's powerful features in seconds.
 
 ## 🚀 Quick Start
 
 ```bash
-npx create-arkiv-app@latest my-ai-app
-cd my-ai-app
+npx create-arkiv-app@latest my-arkiv-app
+cd my-arkiv-app
 npm install
 npm run dev
 ```
 
-**That's it!** Open [http://localhost:3000](http://localhost:3000) to see your AI agents collaborating in real-time.
+**That's it!** Open [http://localhost:3000](http://localhost:3000) to explore Arkiv's powerful blockchain features.
 
 ## ✨ What You Get
 
-### 🕵️ **AI Detective Agency Template**
-- **Sherlock Holmes** - Master of deductive reasoning  
-- **Dr. Watson** - Medical expertise and data correlation
-- **Professor Moriarty** - Counter-intelligence specialist
-- **Real-time collaboration** - watch them solve mysteries together!
+### � **5 Feature Templates**
+- **🔧 CRUD** - Master basic create, read operations  
+- **⏰ TTL** - Learn entity expiration and extension
+- **🗳️ Queries** - Advanced filtering with real-time voting
+- **📡 Subscriptions** - Live blockchain event streaming
+- **🏷️ Attributes** - Complex metadata and smart queries
 
-### ⚡ **Arkiv Integration**
-- **CRUD Operations** - Create, read, update, delete memories
-- **TTL (Time-To-Live)** - Smart memory expiration 
-- **Real-time Subscriptions** - Instant agent notifications
-- **Advanced Queries** - Semantic memory search
+### ⚡ **Arkiv Features Demonstrated**
+- **CRUD Operations** - Create, read, update entities
+- **TTL (Time-To-Live)** - Smart entity expiration 
+- **Real-time Subscriptions** - Live blockchain events
+- **Advanced Queries** - Complex filtering and search
+- **Rich Attributes** - Metadata-driven applications
 
 ### 🎯 **Production Ready**
 - **TypeScript** - Full type safety
@@ -41,7 +43,7 @@ npm run dev
 npx create-arkiv-app@latest [project-name] [options]
 
 Options:
-  -t, --template <name>    Template (ai-agents, basic, chat)
+  -t, --template <name>    Template (crud, ttl, queries, subscriptions, attributes)
   --typescript            Use TypeScript (default: true)
   --skip-install          Skip npm install
   -h, --help              Show help
@@ -51,37 +53,57 @@ Options:
 
 The CLI will prompt you for:
 - **Project name** - Your app's name
-- **Template choice** - AI agents, basic, or chat
+- **Template choice** - Choose from 5 Arkiv feature templates
 - **TypeScript** - Enable/disable TypeScript
-- **Demo inclusion** - Interactive showcase page
-- **Network** - Testnet, mainnet, or custom
+- **Clean UI** - Modern Arkiv-styled interface
+- **Environment** - Testnet configuration
 
 ## 🎯 **Templates**
 
-### 🕵️ **AI Agents (Recommended)**
+### � **CRUD (Recommended)**
 ```bash
-npx create-arkiv-app@latest --template ai-agents
+npx create-arkiv-app@latest --template crud
 ```
-- Full detective agency simulation
-- 3 collaborative AI agents
-- Mystery-solving scenarios
-- Real-time performance metrics
+- Basic entity create and read operations
+- Clean Arkiv-styled interface
+- Environment variable setup
+- Production-ready structure
 
-### 🤖 **Basic**
+### ⏰ **TTL (Time-To-Live)**
 ```bash
-npx create-arkiv-app@latest --template basic
+npx create-arkiv-app@latest --template ttl
 ```
-- Minimal agent framework
-- Customizable agent classes
-- Clean starting point
+- Entity expiration management
+- Proposal creation and extension
+- Real-time countdown display
+- TTL best practices
 
-### ⚡ **Chat Agents**
+### 🗳️ **Queries**
 ```bash
-npx create-arkiv-app@latest --template chat
+npx create-arkiv-app@latest --template queries
 ```
-- Real-time chat interface
-- Multiple AI personalities
-- Conversation memory
+- Advanced filtering and search
+- Real-time voting system
+- Complex query examples
+- Vote tallying with live results
+
+### 📡 **Subscriptions**
+```bash
+npx create-arkiv-app@latest --template subscriptions
+```
+- Real-time blockchain events
+- Live entity creation monitoring
+- Event streaming interface
+- WebSocket-style updates
+
+### 🏷️ **Attributes**
+```bash
+npx create-arkiv-app@latest --template attributes
+```
+- Rich metadata management
+- Complex filtering systems
+- Multi-attribute queries
+- Task management examples
 
 ## 🔧 **Configuration**
 
@@ -90,47 +112,41 @@ npx create-arkiv-app@latest --template chat
 # Copy and edit your environment
 cp .env.example .env.local
 
-# Add your Arkiv credentials
-ARKIV_PRIVATE_KEY=your_private_key
-ARKIV_WALLET_ADDRESS=your_wallet_address
-
-# Choose mode
-NEXT_PUBLIC_USE_MOCK_CLIENT=false  # Use real blockchain
+# Add your Arkiv private key
+NEXT_PUBLIC_PRIVATE_KEY=your_private_key
 # or
-NEXT_PUBLIC_USE_MOCK_CLIENT=true   # Development mode
+NEXT_PUBLIC_ARKIV_PRIVATE_KEY=your_private_key
 ```
 
 ### **Network Options**
-- **Testnet** - Free development (recommended)
-- **Mainnet** - Production deployment
-- **Custom** - Your own Arkiv network
+- **Mendoza Testnet** - Free development (default)
+- **Custom Network** - Your own Arkiv network
 
 ## 📂 **Project Structure**
 
 ```
 my-arkiv-app/
 ├── src/
-│   ├── lib/
-│   │   ├── agents/         # AI agent classes
-│   │   ├── arkiv/          # Blockchain client
-│   │   └── memory/         # Memory management
 │   ├── app/
-│   │   ├── page.tsx        # Home page
-│   │   └── demo/           # Interactive demo
-│   ├── data/               # Sample data
-│   └── types/              # TypeScript definitions
-├── .env.local              # Your configuration
-└── README.md              # Your app's README
+│   │   ├── page.tsx        # Main template page
+│   │   ├── layout.tsx      # App layout
+│   │   └── globals.css     # Global styles
+│   └── lib/               # Utilities (if needed)
+├── .env.local             # Environment variables
+├── package.json           # Dependencies
+├── tailwind.config.js     # Tailwind CSS config
+├── next.config.js         # Next.js config
+└── README.md              # Template documentation
 ```
 
 ## 🌟 **Key Features Demonstrated**
 
-- **✅ CRUD Operations** - Full memory lifecycle
-- **⏰ TTL Management** - Automatic memory expiration  
-- **📡 Real-time Sync** - Instant collaboration
-- **🔍 Smart Queries** - Find relevant memories
-- **📊 Performance** - Live blockchain metrics
-- **🎨 Modern UI** - Clean, professional interface
+- **✅ CRUD Operations** - Entity create, read, update operations
+- **⏰ TTL Management** - Entity expiration and extension
+- **📡 Real-time Events** - Live blockchain subscriptions
+- **🔍 Advanced Queries** - Complex filtering and search
+- **🏷️ Rich Attributes** - Metadata-driven applications
+- **🎨 Modern UI** - Clean Arkiv-styled interface
 
 ## 🚀 **Deployment**
 
@@ -149,32 +165,34 @@ npm start      # Start production server
 
 ## 🤝 **Community**
 
-- **[Arkiv Documentation](https://docs.arkiv.network)**
-- **[Discord Community](https://discord.gg/arkiv)**  
-- **[GitHub](https://github.com/arkiv-network/create-arkiv-app)**
-- **[Examples](https://github.com/arkiv-network/examples)**
+- **[Arkiv Documentation](https://arkiv.network/docs#overview)**
+- **[Arkiv SDK](https://www.npmjs.com/package/@arkiv-network/sdk)**  
+- **[GitHub](https://github.com/DruxAMB/TIN)**
+- **[Mendoza Explorer](https://explorer.mendoza.hoodi.arkiv.network)**
 
 ## 📚 **Learn More**
 
 ### **Guides**
-- [Building Your First AI Agent](https://docs.arkiv.network/guides/first-agent)
-- [Memory Management Patterns](https://docs.arkiv.network/patterns/memory)
-- [Real-time Collaboration](https://docs.arkiv.network/guides/collaboration)
+- [Getting Started with Arkiv](https://arkiv.network/docs#overview)
+- [CRUD Operations](https://arkiv.network/docs#crud)
+- [TTL Management](https://arkiv.network/docs#ttl)
+- [Advanced Queries](https://arkiv.network/docs#queries)
+- [Real-time Subscriptions](https://arkiv.network/docs#subscriptions)
 
 ### **API Reference**
-- [Arkiv Client](https://docs.arkiv.network/api/client)
-- [Agent Base Classes](https://docs.arkiv.network/api/agents)
-- [Memory Types](https://docs.arkiv.network/api/memory)
+- [Arkiv SDK Documentation](https://docs.arkiv.network/sdk)
+- [Client Configuration](https://arkiv.network/docs#client)
+- [Entity Operations](https://arkiv.network/docs#entities)
 
 ## 🎯 **Next Steps**
 
-1. **Customize agents** - Modify `src/lib/agents/` for your use case
-2. **Add memory types** - Extend the memory system
-3. **Create UI** - Build custom interfaces
-4. **Deploy live** - Share with the world!
+1. **Explore templates** - Try all 5 Arkiv feature templates
+2. **Customize logic** - Modify entity operations for your use case
+3. **Enhance UI** - Build on the clean Arkiv-styled interface
+4. **Deploy live** - Share your Arkiv application with the world!
 
 ---
 
-**Built with ❤️ by the Arkiv community**
+**Built with ❤️ by DruxAMB**
 
-*Create collaborative AI that remembers, learns, and grows together.*
+*Explore the power of Arkiv blockchain with beautiful, production-ready templates.*
